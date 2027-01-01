@@ -8,7 +8,7 @@ function R(id, ime, vrsta, cas, tez, por, opis, oznake, ses, oprema, koraki, res
     id, ime, vrsta, cas, tez, por, opis, oznake: oznake.split(' ').filter(Boolean), cakanje,
     ses: vr(ses).map(([i, q, e = '', n, sub, nuj]) => { const b = SESTAVINE[i.split('.')[0]]; if (!b) throw new Error('Neznana sestavina ' + i + ' v ' + id); return { id: i, ime: n || b[0], q: +q || 0, e, sub: sub ? sub.split(';').map(x => x.trim()) : b[2], nujno: nuj === '!' }; }),
     oprema: oprema.split(';').map(x => x.trim()), resitve: resitve.split(' // '),
-    koraki: vr(koraki).map(([h, t, i = '', m, n = '']) => ({ h, t, i: i.split(',').map(x => x.trim()).filter(Boolean), m: +m || 0, n })),
+    koraki: vr(koraki).map(([h, t, i = '', m = '', n = '']) => (/\D/.test(m) && !n ? [h, t, i, '', m] : [h, t, i, m, n])).map(([h, t, i, m, n]) => ({ h, t, i: i.split(',').map(x => x.trim()).filter(Boolean), m: +m || 0, n })),
   });
 }
 
@@ -313,7 +313,7 @@ cebula | 1 | kos
 korenje | 1 | kos
 zelena | 1 | steblo
 cesen | 2 | strok
-pelati | 800 | g
+pasata | 700 | g
 koncentrat | 2 | žlici
 rdecevino | 1.5 | dl
 oljcno | 3 | žlice
@@ -325,7 +325,7 @@ Nasekljaj zelenjavo | Čebulo, korenje in zeleno nasekljaj na čim manjše kocke
 Popraži zelenjavo | Na oljčnem olju jo praži počasi, da se zmehča in zadiši. | oljcno | 8
 Zapeci meso | Ogenj povečaj, dodaj meso in ga pusti pri miru, da se zapeče. Šele potem ga razdrobi. | mleto | 8 | Rjava barva je okus. Sivo meso je kuhano, ne pečeno.
 Dodaj vino | Dodaj česen in koncentrat, premešaj, zalij z vinom in počakaj, da izpari. | cesen, koncentrat, rdecevino | 3
-Kuhaj počasi | Dodaj pelate, lovor, sol in poper. Kuhaj na nizkem ognju, napol pokrito. | pelati, lovor, sol, poper | 45 | Če imaš čas, kuhaj 2 uri. Če se suši, prilij malo vode.
+Kuhaj počasi | Prilij mezgo, dodaj lovor, sol in poper. Kuhaj na nizkem ognju, napol pokrito. | pasata, lovor, sol, poper | 45 | Če imaš čas, kuhaj 2 uri. Če se suši, prilij malo vode.
 Skuhaj špagete | Skuhaj jih v slani vodi po navodilih in jih stresi naravnost v omako. | spageti | 9
 Postrezi | Premešaj in potresi s parmezanom. | parmezan`,
   'Če je omaka kisla, dodaj pol žličke sladkorja. // Če je redka, jo kuhaj odkrito še 10 minut.');
@@ -460,7 +460,7 @@ burgermeso | 600 | g |||!
 zemlje | 4 | kos
 cedar | 4 | rezine
 solata | 4 | liste
-paradiznik | 1 | kos
+kumarice | 4 | kos
 rdecacebula | 1 | kos
 majoneza | 4 | žlice
 gorcica | 1 | žlica
@@ -469,11 +469,11 @@ maslo | 20 | g
 sol | 1 | žlička
 poper | 0.5 | žličke`, 'Težka ponev ali žar; Lopatka; Papirnate brisače', `
 Oblikuj meso | Meso razdeli na 4 dele in na rahlo oblikuj pleskavice, malo večje od štručk. Na sredini naredi vdolbinico. | burgermeso || Vdolbinica prepreči, da bi se napihnile.
-Zmešaj omako | Zmešaj majonezo, gorčico in kečap. Nareži zelenjavo. | majoneza, gorcica, koncentrat, solata, paradiznik, rdecacebula
+Zmešaj omako | Zmešaj majonezo, gorčico in kečap. Nareži zelenjavo. | majoneza, gorcica, koncentrat, solata, kumarice, rdecacebula
 Popeci štručke | Štručke prereži in jih na maslu popeci, da so zlate. | zemlje, maslo | 2
 Speci meso | Pleskavice posoli in popopraj tik pred peko. V zelo vroči ponvi peci 4 minute, ne da bi jih premikal. | sol, poper | 4 | Ne pritiskaj jih z lopatko, sok steče ven.
 Obrni in dodaj sir | Obrni, naloži sir in peci še 3 do 4 minute. Mleto meso naj bo v sredini pečeno, 71 °C. | cedar | 4
-Sestavi | Omaka, solata, meso s sirom, paradižnik, čebula in še malo omake. ||`,
+Sestavi | Omaka, solata, meso s sirom, kumarice, čebula in še malo omake. ||`,
   'Če pleskavice razpadajo, jih za 15 minut daj v hladilnik. // Če so suhe, naslednjič vzemi meso z 20 % maščobe.');
 
 R('losos', 'Losos v medeni glazuri', 'glavno', 25, 1, 4, 'Zdravo, hitro in videti imenitno.', 'hitro', `
@@ -505,12 +505,11 @@ olje | 2 | žlici
 limeta | 1 | kos
 avokado | 1 | kos
 koruza | 150 | g
-paradiznik | 2 | kos
 rdecacebula | 0.5 | kos
 kisla | 150 | g
 sol | 1 | žlička`, 'Velika ponev; Skleda; Deska', `
 Začini meso | Piščanca nareži na trakove in zmešaj s papriko, kumino, čilijem, česnom, soljo in oljem. | prsi, sladkapaprika, kumina, cili, cesen, sol, olje | 10
-Nareži dodatke | Paradižnik, čebulo in avokado nareži na kocke. Dodaj koruzo, sok polovice limete in ščepec soli. | paradiznik, rdecacebula, avokado, koruza, limeta
+Nareži dodatke | Čebulo in avokado nareži na kocke. Dodaj koruzo, sok polovice limete in ščepec soli. | rdecacebula, avokado, koruza, limeta
 Popeci meso | V zelo vroči ponvi peci, da je zunaj zapečeno, v sredini pa ni nič rožnato. || 7 | Ne naloži preveč naenkrat, sicer se kuha, namesto da se peče.
 Pogrej tortilje | Na suhi ponvi jih pogrej po pol minute na vsaki strani. Zavij v krpo, da ostanejo mehke. | tortilje
 Zloži | Meso, dodatki, žlica kisle smetane in kapljica limete. | kisla, limeta`,
@@ -540,7 +539,7 @@ Dokončaj | Dodaj limetin sok, potresi s peteršiljem in postrezi z rižem. | li
 
 R('shakshuka', 'Šakšuka', 'glavno', 30, 1, 3, 'Jajca v paradižnikovi omaki. Za zajtrk ali hitro večerjo.', 'brezmesa hitro brezpecice', `
 jajca | 6 | kos |||!
-pelati | 800 | g |||!
+pasata | 700 | g |||!
 paprika | 1 | kos
 cebula | 1 | kos
 cesen | 3 | strok
@@ -554,7 +553,7 @@ kruh | 6 | rezin
 sol | 0 | po okusu`, 'Široka ponev s pokrovko; Kuhalnica', `
 Zmehčaj zelenjavo | Čebulo in papriko na olju praži, da se zmehčata. | oljcno, cebula, paprika | 8
 Dodaj začimbe | Dodaj česen, mleto papriko, kumino in čili. Mešaj pol minute. | cesen, sladkapaprika, kumina, cili
-Skuhaj omako | Dodaj pelate, jih zdrobi, posoli in kuhaj, da se zgosti. | pelati, sol | 10 | Ko potegneš s kuhalnico po dnu, mora za njo ostati sled.
+Skuhaj omako | Prilij mezgo, posoli in kuhaj, da se zgosti. | pasata, sol | 10 | Ko potegneš s kuhalnico po dnu, mora za njo ostati sled.
 Ubij jajca | Z žlico naredi 6 vdolbin in v vsako ubij jajce. | jajca || Jajce najprej ubij v skodelico, potem ga zlij v vdolbino.
 Pokrij | Pokrij in kuhaj na nizkem ognju, da je beljak trd. || 6
 Postrezi | Nadrobi feto, potresi peteršilj in postrezi kar iz ponve s kruhom. | feta, petersilj, kruh`,
@@ -582,42 +581,11 @@ Zmiksaj | Lonec odstavi, zmiksaj do gladkega, vmešaj smetano ter začini. | sme
 Postrezi | V krožnik, vrtinec bučnega olja in semena na vrh. | bucnoolje, bucnice`,
   'Če je pregosta, prilij vrelo vodo. // Če je pusta, dodaj kapljico kisa in še malo soli.');
 
-R('caprese', 'Solata caprese', 'predjed', 10, 1, 4, 'Trije okusi in deset minut. Vse je v dobrih sestavinah.', 'brezmesa hitro brezpecice poletje', `
-paradiznik | 4 | kos |||!
-mocarela | 250 | g |||!
-bazilika | 1 | pest
-oljcno | 3 | žlice
-balzam | 1 | žlica
-sol | 0 | po okusu
-poper | 0 | po okusu`, 'Oster nož; Velik krožnik', `
-Vzemi iz hladilnika | Paradižnik in mocarela naj bosta na sobni temperaturi. Mrzla nimata okusa. | paradiznik, mocarela | 20
-Nareži | Paradižnik nareži na pol centimetra debele rezine in posoli. Mocarelo natrgaj ali nareži. | paradiznik, mocarela, sol
-Zloži | Izmenično zloži paradižnik in mocarelo, vmes zatakni liste bazilike. | bazilika
-Prelij | Prelij z oljem in kapljicami balzamičnega kisa, popopraj in takoj postrezi. | oljcno, balzam, poper`,
-  'Če paradižnik nima okusa, ga posoli 10 minut prej in dodaj ščepec sladkorja. // Če je na krožniku voda, jo odlij, preden dodaš olje.');
-
-R('bruschetta', 'Bruskete s paradižnikom', 'predjed', 15, 1, 4, 'Ko pridejo gostje in še ni kosila.', 'brezmesa hitro poletje', `
-kruh | 8 | rezin |||!
-cesnjev | 400 | g |||!
-cesen | 1 | strok
-bazilika | 1 | pest
-kremnisir | 100 | g || Ricotta ali gladka skuta; Mascarpone; Izpusti
-oljcno | 4 | žlice
-balzam | 1 | žlička
-sol | 0 | po okusu
-poper | 0 | po okusu`, 'Pekač ali ponev; Skleda; Deska', `
-Pripravi paradižnik | Paradižnik nareži na četrtine, zmešaj z baziliko, polovico olja, kisom, soljo in poprom. | cesnjev, bazilika, oljcno, balzam, sol, poper | 10
-Popeci kruh | Kruh pokapaj z oljem in ga pod žarom ali v ponvi popeci, da je hrustljav. | kruh, oljcno | 4 | Pod žarom ga glej. Od zlatega do črnega je pol minute.
-Natri s česnom | Še vroč kruh podrgni s prerezanim strokom česna. | cesen
-Naloži | Namaži s sirom, naloži paradižnik brez soka in takoj postrezi. | kremnisir`,
-  'Če se kruh zmehča, paradižnik naslednjič bolj odcedi. // Če je česen premočan, kruha drgni samo enkrat.');
-
 R('cezar', 'Cezarjeva solata s piščancem', 'predjed', 30, 1, 4, 'Dovolj za lahko kosilo.', 'hitro brezpecice', `
 rimska | 2 | glavi |||!
 prsi | 400 | g
 kruh | 3 | rezine
 parmezan | 50 | g
-cesnjev | 150 | g
 majoneza | 5 | žlic
 gorcica | 1 | žlička
 limona | 0.5 | kos
@@ -629,7 +597,7 @@ Speci piščanca | Fileje posoli, popopraj in na olju peci 6 minut na vsaki stra
 Naredi kruhove kocke | Kruh nareži na kocke in ga v isti ponvi na olju popeci, da hrusta. | kruh, oljcno | 5
 Zmešaj preliv | Majonezo, gorčico, limonin sok, strt česen in polovico parmezana gladko zmešaj. | majoneza, gorcica, limona, cesen, parmezan || Pregost? Dodaj žlico vode.
 Pripravi solato | Solato operi, zelo dobro osuši in natrgaj. | rimska || Na mokri solati preliv zdrsne dol.
-Združi | Solato premešaj s prelivom. Na vrh daj narezanega piščanca, kruh, paradižnik in sir. | cesnjev, parmezan`,
+Združi | Solato premešaj s prelivom. Na vrh daj narezanega piščanca, kruh in sir. | parmezan`,
   'Če je preliv preoster, dodaj žlico jogurta. // Če je piščanec suh, naj po peki 5 minut počiva, preden ga narežeš.');
 
 R('krompir', 'Hrustljav krompir iz pečice', 'predjed', 60, 1, 4, 'Priloga, ki ponavadi izgine prva.', 'brezmesa klasika', `
@@ -654,13 +622,12 @@ kvas | 7 | g |||!
 sol | 10 | g
 oljcno | 6 | žlic |||!
 med | 1 | žlička
-cesnjev | 200 | g
 rozmarin | 2 | vejici
 olive | 50 | g`, 'Pekač približno 25 × 35 cm; Velika skleda; Kuhalnica', `
 Zmešaj | V 4 dl mlačne vode raztopi kvas in med. Dodaj moko in sol ter s kuhalnico zmešaj v lepljivo testo. | kvas, med, ostramoka, sol || Testo je prav, če se lepi. Ne dodajaj moke.
 Vzhajaj | Prelij z žlico olja, pokrij in počakaj, da se podvoji. | oljcno | 90 | Ali čez noč v hladilniku, okus bo boljši.
 V pekač | Pekač dobro naolji, zvrni testo in ga z mastnimi rokami raztegni do roba. Naj počiva. | oljcno | 30
-Naredi luknje | Pečica na 220 °C. S prsti naredi luknje do dna, prelij z oljem in obloži s paradižnikom, olivami, rožmarinom in soljo. | oljcno, cesnjev, olive, rozmarin, sol
+Naredi luknje | Pečica na 220 °C. S prsti naredi luknje do dna, prelij z oljem in obloži z olivami, rožmarinom in soljo. | oljcno, olive, rozmarin, sol
 Peci | Peci, dokler ni zlata in spodaj hrustljava. || 23
 Ohladi | Takoj jo prestavi na rešetko in počakaj 10 minut. || 10`,
   'Če je bleda, jo peci še 4 minute na najvišji rešetki. // Če testo sploh ni vzhajalo, je bil kvas star; iz testa speci tanke lepinje v ponvi.', '2 uri vzhajanja');
@@ -708,32 +675,14 @@ Obrni | Obrni in peci še 3 minute brez pokrovke, da je hrustljav. || 3`,
 R('pesto', 'Testenine s pestom', 'glavno', 15, 1, 4, 'Skuhaš testenine, primešaš pesto, konec.', 'hitro lahko brezmesa', `
 spageti | 400 | g | Testenine, katerekoli ||!
 pesto | 190 | g | Pesto (1 kozarček) ||!
-cesnjev | 200 | g
 solata | 1 | pest | Rukola ali solata
 parmezan | 40 | g
 sol | 1 | žlica`, 'Velik lonec; Cedilo', `
 Zavri vodo | Velik lonec vode daj na močan ogenj. Ko zavre, dodaj sol. | sol
 Skuhaj testenine | Stresi jih v vodo in kuhaj toliko, kot piše na embalaži. | spageti | 10 | Pol skodelice te vode prihrani.
-Nareži paradižnik | Medtem paradižnik prereži na polovice. | cesnjev
 Zmešaj | Testenine odcedi, lonec odstavi z ognja. Vmešaj pesto in malo prihranjene vode. | pesto || Pesta ne kuhaj, ker potemni.
-Postrezi | Dodaj paradižnik in rukolo, na vrh naribaj sir. | cesnjev, solata, parmezan`,
+Postrezi | Dodaj rukolo in na vrh naribaj sir. | solata, parmezan`,
   'Če so suhe, dodaj žlico vode od kuhanja. // Če je preslano, primešaj žlico kisle smetane.');
-
-R('grska', 'Grška solata', 'predjed', 10, 1, 4, 'Nič kuhanja. Samo narežeš in preliješ.', 'hitro lahko brezmesa', `
-paradiznik | 4 | kos |||!
-kumara | 1 | kos
-paprika | 1 | kos | Paprika
-rdecacebula | 1 | kos
-feta | 200 | g |||!
-olive | 80 | g
-oljcno | 4 | žlice
-kis | 1 | žlica
-origano | 1 | žlička
-sol | 1 | ščepec`, 'Velika skleda; Nož in deska', `
-Nareži zelenjavo | Paradižnik in kumaro nareži na večje koščke, papriko in čebulo na tanke kolobarje. | paradiznik, kumara, paprika, rdecacebula
-Začini | Vse daj v skledo, dodaj olive, olje, kis in malo soli. Premešaj. | olive, oljcno, kis, sol || S soljo varčuj, feta je slana.
-Dodaj sir | Na vrh položi cel kos fete in jo potresi z origanom. | feta, origano`,
-  'Če je čebula preostra, jo 5 minut namoči v mrzli vodi. // Če je solata vodena, odlij sok in dodaj žlico olja.');
 
 R('mlecniriz', 'Mlečni riž', 'sladko', 35, 1, 4, 'Okus po otroštvu, z marmelado na vrhu.', 'lahko brezmesa', `
 rizrizota | 200 | g | Okroglozrnat riž | Katerikoli beli riž, ki ni predkuhan |!
@@ -868,7 +817,633 @@ Peci | Vlij v pekač in peci 35 do 40 minut. Zobotrebec iz sredine mora biti suh
 Ohladi | Počakaj 10 minut, zvrni na krožnik in potresi s sladkorjem v prahu. | vprahu | 10`,
   'Če je v sredini še moker, peci 5 minut dlje. // Če se prime, na pekač položi mokro krpo in počakaj 5 minut.');
 
+/* ---------- ŠE VEČ SLANEGA ---------- */
+R('sirovi', 'Makaroni s sirom', 'glavno', 25, 1, 4, 'Kremasti, raztegljivi, za prste obliznit.', 'otroci testenine brezmesa', `
+spageti | 400 | g | Makaroni ali školjke | Katerekoli kratke testenine |!
+sir | 250 | g |||!
+mleko | 6 | dl
+maslo | 50 | g
+moka | 50 | g
+gorcica | 1 | žlička
+sol | 1 | žlica
+poper | 1 | ščepec`, 'Velik lonec; Manjši lonec; Metlica; Strgalnik', `
+Skuhaj makarone | V slani vodi jih skuhaj minuto manj, kot piše na embalaži. Odcedi. | spageti, sol | 8
+Začni omako | V loncu stopi maslo, vmešaj moko in mešaj eno minuto. | maslo, moka | 1
+Prilij mleko | Mleko prilivaj počasi in ves čas mešaj z metlico, da se zgosti. | mleko | 5
+Stopi sir | Ogenj ugasni. Vmešaj nariban sir, gorčico in poper, da je gladko. | sir, gorcica, poper || Na vročem ognju se sir zrnati.
+Zmešaj | Stresi makarone v omako, premešaj in takoj postrezi. | spageti || Za skorjico jih daj še 10 minut pod žar.`,
+  'Če je pregosto, prilij malo mleka. // Če so grudice, omako zmiksaj, preden dodaš sir.');
+
+R('rebrca', 'Pečena BBQ rebrca', 'glavno', 180, 1, 4, 'Tako mehka, da sama padejo s kosti.', 'praznik', `
+rebrca | 1.5 | kg |||!
+bbq | 250 | ml |||!
+rjavi | 2 | žlici
+sladkapaprika | 2 | žlici
+cesen | 2 | strok
+sol | 2 | žlički
+poper | 1 | žlička`, 'Velik pekač; Alu folija; Čopič', `
+Natri meso | Zmešaj sladkor, papriko, sol, poper in strt česen ter s tem natri rebrca. | rebrca, rjavi, sladkapaprika, cesen, sol, poper || Če imaš čas, naj počivajo čez noč.
+Zavij | Rebrca tesno zavij v folijo in daj na pekač. Pečico nastavi na 150 °C. ||
+Peci počasi | Peci dve uri in pol. Meso se mora umakniti od konca kosti. || 150
+Namaži | Folijo previdno odpri, ker ven puhne para. Namaži z omako. | bbq
+Zapeci | Brez folije peci na 220 °C, da se omaka zasveti in malo zapeče. || 15 | Glej zraven, sladkor hitro potemni.`,
+  'Če so še trda, jih zavij nazaj in peci še pol ure. // Če se omaka žge, pekač prestavi nižje.');
+
+R('pulled', 'Trgana svinjina v žemlji', 'glavno', 240, 1, 8, 'Pečica dela štiri ure, ti pet minut.', 'praznik', `
+plece | 2 | kg |||!
+bbq | 300 | ml |||!
+zemlje | 8 | kos
+cebula | 2 | kos
+sladkapaprika | 2 | žlici
+rjavi | 2 | žlici
+kis | 2 | žlici
+sol | 1 | žlica
+poper | 1 | žlička`, 'Globok pekač ali lonec za pečico; Alu folija; Dve vilici', `
+Natri meso | Zmešaj papriko, sladkor, sol in poper in s tem dobro natri meso. | plece, sladkapaprika, rjavi, sol, poper
+V pekač | Na dno daj narezano čebulo, nanjo meso. Prilij 2 dl vode in kis, tesno pokrij. | cebula, kis
+Peci počasi | Peci na 150 °C tri ure in pol, dokler se meso ne trga z vilicami. || 210
+Raztrgaj | Počakaj 15 minut, potem meso z dvema vilicama raztrgaj na nitke. || 15
+Dodaj omako | Vmešaj BBQ omako in nekaj žlic soka iz pekača. | bbq
+Postrezi | Naloži v popečene žemlje. | zemlje || Zraven paše zeljna solata.`,
+  'Če se ne trga, peci še 30 minut. // Če je suho, dodaj sok iz pekača.');
+
+R('krilca', 'Pekoča piščančja krilca', 'glavno', 55, 1, 4, 'Hrustljava iz pečice, brez cvrtja.', 'otroci', `
+krilca | 1.2 | kg |||!
+pecilni | 1 | žlica
+maslo | 50 | g
+bbq | 150 | ml
+med | 1 | žlica
+cili | 1 | ščepec
+kisla | 150 | g | Kisla smetana za pomako
+cesen | 1 | strok
+sol | 2 | žlički`, 'Pekač z rešetko ali papirjem; Skleda; Papirnate brisače', `
+Osuši | Krilca s papirjem dobro osuši. Mokra ne bodo hrustljava. | krilca
+Posuj | Premešaj jih s pecilnim praškom in soljo. Položi narazen na pekač. | pecilni, sol || Pecilni prašek osuši kožo. Ne uporabi sode.
+Peci | Peci na 220 °C. Na polovici jih obrni. || 45
+Naredi omako | Stopi maslo, vmešaj BBQ omako, med in čili. | maslo, bbq, med, cili | 3
+Obleci | Vroča krilca premešaj v omaki. Zraven daj kislo smetano s strtim česnom. | kisla, cesen`,
+  'Če niso hrustljava, jih peci še 8 minut, šele nato dodaj omako. // Če je preostro, dodaj med.');
+
+R('steak', 'Steak z maslom in česnom', 'glavno', 20, 2, 2, 'Kot v restavraciji, samo ponev mora biti res vroča.', 'hitro brezpecice praznik', `
+biftek | 500 | g | Goveji steak, 2 kosa ||!
+maslo | 40 | g
+cesen | 3 | strok
+rozmarin | 2 | vejici
+olje | 1 | žlica
+sol | 1 | žlička
+poper | 1 | ščepec`, 'Težka ponev; Papirnate brisače; Prijemalka', `
+Ogrej meso | Steak vzemi iz hladilnika, osuši in posoli. | biftek, sol | 30
+Razbeli ponev | Ponev z oljem segrej, da se začne skoraj kaditi. | olje | 3
+Peci | Položi meso in ga ne premikaj. Za srednje pečenega 3 minute na vsako stran. || 3
+Obrni | Obrni in peci še 3 minute. || 3
+Polivaj z maslom | Ogenj zmanjšaj, dodaj maslo, strt česen in rožmarin. Z žlico polivaj meso. | maslo, cesen, rozmarin | 1
+Počivaj | Meso daj na desko in počakaj, preden ga narežeš. Popopraj. | poper | 6 | Če ga narežeš takoj, ves sok odteče.`,
+  'Če je v sredini premalo pečen, ga za 3 minute daj v pečico na 180 °C. // Če se maslo žge, odstavi ponev.');
+
+R('quesadilla', 'Quesadilla s piščancem in sirom', 'glavno', 25, 1, 4, 'Hrustljava tortilja, polna raztegljivega sira.', 'hitro brezpecice otroci', `
+tortilje | 4 | kos |||!
+sir | 250 | g |||!
+prsi | 300 | g
+koruza | 100 | g
+sladkapaprika | 1 | žlička
+olje | 1 | žlica
+kisla | 150 | g
+sol | 1 | ščepec`, 'Ponev; Strgalnik', `
+Popeci piščanca | Piščanca nareži na majhne koščke, začini s papriko in soljo ter na olju popeci, da v sredini ni rožnat. | prsi, sladkapaprika, sol, olje | 7
+Nadevaj | Na pol tortilje daj sir, piščanca in koruzo, na vrh še malo sira. Prepogni. | tortilje, sir, koruza || Sir na obeh straneh je lepilo.
+Opeci | Na suhi ponvi peci na srednjem ognju, da je spodaj zlata. || 3
+Obrni | Previdno obrni in peci še toliko. || 3
+Postrezi | Razreži na trikotnike, zraven daj kislo smetano. | kisla`,
+  'Če se sir ne stopi, ponev pokrij in zmanjšaj ogenj. // Če nadev pada ven, ga daj manj.');
+
+R('ocvrt', 'Hrustljav ocvrt piščanec', 'glavno', 50, 2, 4, 'Debela hrustljava skorja in sočno meso.', 'brezpecice otroci', `
+bedra | 1 | kg | Piščančja bedra brez kosti | Piščančji file ali krilca |!
+jogurt | 250 | g
+moka | 250 | g
+skrob | 50 | g
+sladkapaprika | 1 | žlica
+cesen | 2 | strok
+olje | 1 | l | Olje za cvrtje
+sol | 2 | žlički
+poper | 1 | žlička`, 'Globok lonec; Dve skledi; Papirnate brisače; Termometer, če ga imaš', `
+Namoči meso | Meso nareži na večje kose. Zmešaj jogurt, strt česen in polovico soli ter meso namoči. | bedra, jogurt, cesen, sol | 30
+Zmešaj moko | Moko, škrob, papriko, poper in preostalo sol zmešaj v drugi skledi. | moka, skrob, sladkapaprika, poper, sol
+Povaljaj | Meso iz jogurta daj naravnost v moko in jo močno pritisni ob meso. || Grudice moke so dobre, postanejo hrustljave.
+Segrej olje | Olja naj bo za 4 cm, lonec največ do polovice poln. Pripravljeno je pri 170 °C. | olje | 6 | Od vročega olja ne hodi stran. Če se vname, pokrij s pokrovko, nikoli ne zalivaj z vodo.
+Ocvri | Ocvri po nekaj kosov naenkrat, da so temno zlati. || 8
+Preveri | En kos prereži. V sredini ne sme biti rožnat, 74 °C. Odcedi na papirju. ||`,
+  'Če je skorja temna, meso pa surovo, ga dokončaj 10 minut v pečici na 180 °C. // Če je mastno, olje ni bilo dovolj vroče.');
+
+R('pecenka', 'Svinjska pečenka s hrustljavo kožo', 'glavno', 150, 2, 6, 'Koža poka, meso se topi.', 'klasika praznik', `
+trebuh | 1.5 | kg |||!
+krompir | 1 | kg
+cebula | 2 | kos
+cesen | 4 | strok
+kumina | 1 | žlička
+olje | 1 | žlica
+sol | 1 | žlica
+poper | 1 | žlička`, 'Globok pekač; Oster nož; Papirnate brisače', `
+Zareži kožo | Kožo z ostrim nožem zareži na vsak centimeter, a ne v meso. Dobro jo osuši. | trebuh
+Začini | V zareze vtri sol. Meso spodaj natri s česnom, kumino in poprom. | sol, cesen, kumina, poper
+V pekač | Na dno daj čebulo in 3 dl vode. Meso položi s kožo navzgor, koža naj ostane suha. | cebula
+Peci počasi | Peci na 160 °C eno uro in pol. || 90
+Dodaj krompir | Krompir nareži, naolji, posoli in ga daj okrog mesa. | krompir, olje, sol | 30
+Naredi skorjo | Pečico daj na 230 °C in peci, da koža naraste in poka. || 15 | Glej zraven, hitro se zažge.
+Počivaj | Počakaj 15 minut, potem nareži. || 15`,
+  'Če koža ni hrustljava, jo odreži in samo njo peci pod žarom. // Če zmanjka vode na dnu, jo dolij.');
+
+R('kroglice', 'Mesne kroglice v mezgi', 'glavno', 45, 1, 4, 'Mehke kroglice v gladki paradižnikovi omaki.', 'otroci brezpecice', `
+mleto | 500 | g |||!
+pasata | 700 | g |||!
+drobtine | 60 | g
+mleko | 1 | dl
+jajca | 1 | kos
+cebula | 1 | kos
+cesen | 2 | strok
+parmezan | 40 | g
+olje | 2 | žlici
+origano | 1 | žlička
+spageti | 350 | g | Špageti za prilogo | Pire krompir ali kruh
+sol | 2 | žlički`, 'Velika ponev; Skleda; Lonec', `
+Zmešaj | Drobtine prelij z mlekom, počakaj minuto. Dodaj meso, jajce, sir in žličko soli. | drobtine, mleko, mleto, jajca, parmezan, sol || Namočene drobtine naredijo mehke kroglice.
+Oblikuj | Z mokrimi rokami naredi kroglice, velike kot oreh. ||
+Zapeci | Na olju jih zapeci z vseh strani, potem jih daj na krožnik. | olje | 6
+Naredi omako | V isti ponvi zmehčaj drobno čebulo in česen, prilij mezgo, dodaj origano in sol. | cebula, cesen, pasata, origano, sol | 5
+Kuhaj skupaj | Vrni kroglice in pokrito kuhaj na nizkem ognju. || 15
+Skuhaj špagete | Medtem skuhaj špagete in jih postrezi zraven. | spageti | 10`,
+  'Če razpadajo, v maso dodaj žlico drobtin. // Če je omaka kisla, dodaj pol žličke sladkorja.');
+
+R('musaka', 'Krompirjeva musaka', 'glavno', 100, 3, 6, 'Plasti krompirja, mesa in zlate skorje.', 'klasika', `
+krompir | 1.2 | kg |||!
+mleto | 600 | g |||!
+cebula | 2 | kos
+cesen | 2 | strok
+pasata | 200 | g
+sladkapaprika | 1 | žlica
+jajca | 3 | kos
+kisla | 200 | g
+mleko | 2 | dl
+sir | 100 | g
+olje | 3 | žlice
+sol | 2 | žlički
+poper | 1 | žlička`, 'Pekač približno 25 × 35 cm; Ponev; Lonec; Skleda', `
+Skuhaj krompir | Krompir olupi, nareži na pol centimetra in kuhaj v slani vodi. Ostati mora čvrst. | krompir, sol | 7
+Popeci meso | Na olju zmehčaj čebulo, dodaj meso in ga zapeci. | olje, cebula, mleto | 12
+Začini | Dodaj česen, papriko, mezgo, sol in poper ter kuhaj, da se zgosti. | cesen, sladkapaprika, pasata, sol, poper | 8
+Zloži | V naoljen pekač daj polovico krompirja, vse meso in preostali krompir. ||
+Prelij | Jajca, kislo smetano in mleko zmešaj, prelij in potresi s sirom. | jajca, kisla, mleko, sir
+Peci | Peci na 190 °C, da je vrh zlat in se preliv strdi. || 40
+Počakaj | Pusti 15 minut, da se lepo reže. || 15`,
+  'Če je v sredini tekoča, peci še 10 minut. // Če vrh temni, ga pokrij s folijo.');
+
+R('stroganov', 'Goveji stroganov', 'glavno', 40, 2, 4, 'Mehki trakovi mesa v gobovi smetani.', 'brezpecice', `
+biftek | 500 | g | Goveji ramstek | Piščančji ali svinjski file |!
+gobe | 300 | g
+cebula | 1 | kos
+kisla | 200 | g
+jusna | 2 | dl
+gorcica | 1 | žlica
+moka | 1 | žlica
+maslo | 40 | g
+olje | 1 | žlica
+spageti | 350 | g | Široki rezanci | Riž ali pire
+sol | 1 | žlička
+poper | 1 | žlička`, 'Velika ponev; Lonec', `
+Nareži | Meso nareži na tanke trakove, gobe in čebulo na rezine. | biftek, gobe, cebula
+Zapeci meso | Na zelo vročem olju ga popeci samo minuto ali dve in daj na krožnik. | olje, sol, poper | 2 | V dveh delih, da se peče in ne duši.
+Popeci gobe | Na maslu popeci čebulo in gobe, da porjavijo. | maslo | 8
+Naredi omako | Potresi moko, premešaj, prilij juho in dodaj gorčico. Kuhaj, da se zgosti. | moka, jusna, gorcica | 5
+Skuhaj rezance | Medtem jih skuhaj v slani vodi. | spageti | 9
+Dodaj smetano | Ogenj ugasni, vmešaj kislo smetano in vrni meso. Ne sme več vreti. | kisla`,
+  'Če se smetana sesiri, omako odstavi in vmešaj žlico mrzle. // Če je meso žilavo, se je peklo predolgo; kuhaj ga v omaki še 15 minut, smetano dodaj na koncu.');
+
+R('alfredo', 'Kremne testenine s piščancem', 'glavno', 30, 1, 4, 'Smetana, maslo, sir. Nič več ne rabiš.', 'hitro brezpecice testenine otroci', `
+spageti | 400 | g | Široki rezanci ali špageti ||!
+prsi | 400 | g
+smetana | 3 | dl | Smetana za kuhanje ||!
+parmezan | 100 | g |||!
+maslo | 40 | g
+cesen | 2 | strok
+olje | 1 | žlica
+sol | 1 | žlica
+poper | 1 | žlička`, 'Velik lonec; Velika ponev', `
+Skuhaj testenine | Skuhaj jih v slani vodi. Skodelico vode prihrani. | spageti, sol | 9
+Speci piščanca | Piščanca nareži na trakove, posoli in na olju speci, da v sredini ni rožnat. Daj na krožnik. | prsi, olje, sol | 8
+Naredi omako | V isti ponvi na maslu pol minute praži česen, prilij smetano in rahlo kuhaj. | maslo, cesen, smetana | 4
+Stopi sir | Ogenj ugasni, vmešaj nariban sir in poper. | parmezan, poper
+Združi | Dodaj testenine, piščanca in toliko vode, da je vse kremasto. ||`,
+  'Če je pregosto, dodaj vodo od testenin. // Če je sir v kepah, je bilo prevroče; dodaj žlico vroče vode in močno mešaj.');
+
+R('njoki', 'Njoki v sirovi omaki', 'glavno', 20, 1, 4, 'Iz ponve v četrt ure.', 'hitro brezpecice brezmesa testenine', `
+njoki | 800 | g |||!
+smetana | 2.5 | dl | Smetana za kuhanje
+sir | 120 | g
+parmezan | 50 | g
+maslo | 30 | g
+orescek | 1 | ščepec
+orehi | 40 | g
+sol | 1 | žlica
+poper | 1 | ščepec`, 'Lonec; Velika ponev', `
+Skuhaj njoke | Stresi jih v vrelo slano vodo. Ko priplavajo na vrh, so kuhani. | njoki, sol | 3
+Popeci | Odcedi jih in na maslu popeci, da dobijo zlato skorjico. | maslo | 4
+Prilij smetano | Prilij smetano, dodaj orešček in segrej. | smetana, orescek | 2
+Stopi sir | Ogenj zmanjšaj, vmešaj oba sira in poper. | sir, parmezan, poper
+Postrezi | Potresi z nasekljanimi orehi. | orehi`,
+  'Če je omaka gosta, prilij malo mleka. // Če njoki razpadajo, so bili predolgo v vodi; naslednjič jih samo popeci.');
+
+R('burek', 'Sirov burek', 'glavno', 70, 2, 6, 'Hrustljave plasti in veliko sira.', 'brezmesa', `
+vlecenotesto | 500 | g |||!
+skuta | 500 | g |||!
+feta | 150 | g
+jajca | 3 | kos
+kisla | 200 | g
+olje | 1 | dl
+mleko | 1 | dl
+sol | 1 | žlička`, 'Pekač približno 25 × 35 cm; Čopič; Skleda', `
+Zmešaj nadev | Skuto, nadrobljeno feto, dve jajci, polovico kisle smetane in sol zmešaj. | skuta, feta, jajca, kisla, sol
+Zmešaj preliv | Olje, mleko, preostalo jajce in smetano zmešaj v skodelici. | olje, mleko, jajca, kisla
+Zloži dno | V naoljen pekač položi 3 liste, vsakega pokapaj s prelivom. | vlecenotesto || Listi se lahko mečkajo, tako je še boljše.
+Nadevaj | Daj tretjino nadeva, pokrij z dvema listoma in ponovi. Zadnji naj bodo 3 listi. ||
+Prelij | Razreži na kose in prelij s preostankom preliva. Počakaj 10 minut. || 10
+Peci | Peci na 190 °C, da je temno zlat. || 40`,
+  'Če je zgoraj temen in spodaj mehak, ga prestavi na najnižjo rešetko. // Če je suh, ga poškropi z vodo in za 5 minut pokrij s krpo.');
+
+R('rezanci', 'Praženi rezanci s piščancem', 'glavno', 25, 1, 3, 'Boljši od naročenih in še hitrejši.', 'hitro brezpecice', `
+rezanci | 250 | g |||!
+prsi | 300 | g
+korenje | 2 | kos
+paprika | 1 | kos
+cebula | 1 | kos
+cesen | 2 | strok
+sojina | 5 | žlic |||!
+med | 1 | žlica
+skrob | 1 | žlička
+olje | 3 | žlice`, 'Velika ponev; Lonec; Skodelica', `
+Zmešaj omako | Sojino omako, med, škrob in 4 žlice vode zmešaj v skodelici. | sojina, med, skrob
+Skuhaj rezance | Skuhaj jih po navodilih, odcedi in splakni z mrzlo vodo. | rezanci | 4
+Popeci piščanca | Na zelo vročem olju popeci tanke trakove piščanca, da niso več rožnati. Daj ven. | prsi, olje | 5
+Popeci zelenjavo | V isti ponvi na hitro popeci tanko narezano zelenjavo in česen. Naj še hrusta. | korenje, paprika, cebula, cesen | 4
+Združi | Dodaj rezance, meso in omako ter mešaj, da se vse sveti. || 2`,
+  'Če se rezanci lepijo, dodaj žlico vode. // Če je preslano, dodaj žličko medu in limono.');
+
+R('lignji', 'Ocvrti lignji', 'glavno', 25, 2, 3, 'Kot na morju, samo brez računa.', 'hitro brezpecice', `
+lignji | 600 | g |||!
+moka | 150 | g
+skrob | 50 | g
+majoneza | 5 | žlic
+cesen | 1 | strok
+limona | 1 | kos
+olje | 8 | dl | Olje za cvrtje
+sol | 1 | žlička`, 'Globok lonec; Skleda; Papirnate brisače', `
+Nareži in osuši | Lignje nareži na kolobarje in jih zelo dobro osuši s papirjem. | lignji || Mokri lignji v olju nevarno brizgajo.
+Naredi omako | Majonezo zmešaj s strtim česnom in žličko limoninega soka. | majoneza, cesen, limona
+Povaljaj | Moko, škrob in sol zmešaj. Lignje povaljaj in otresi. | moka, skrob, sol
+Segrej olje | Olja naj bo za 4 cm, lonec največ do polovice. Drobtina mora takoj zacvrčati. | olje | 6 | Ob olju stoj ves čas. Če se vname, pokrij, nikoli z vodo.
+Ocvri | Ocvri v majhnih porcijah samo dve minuti, da so svetlo zlati. || 2
+Postrezi | Odcedi na papirju, posoli in takoj postrezi z limono. | limona`,
+  'Če so gumijasti, so se cvrli predolgo. // Če niso hrustljavi, daj manj kosov naenkrat.');
+
+R('wellington', 'Goveji file v testu', 'glavno', 120, 3, 6, 'Za dan, ko hočeš narediti res velik vtis.', 'praznik', `
+file | 1 | kg |||!
+listnato | 500 | g |||!
+gobe | 500 | g
+sunka | 150 | g | Pršut v rezinah | Kuhana šunka
+gorcica | 2 | žlici
+jajca | 1 | kos
+maslo | 30 | g
+olje | 2 | žlici
+timijan | 1 | žlička
+sol | 2 | žlički
+poper | 1 | žlička`, 'Težka ponev; Pekač; Folija za živila; Kuhinjski termometer', `
+Zapeci meso | File posoli, popopraj in na zelo vročem olju zapeci z vseh strani. Namaži z gorčico in ohladi. | file, sol, poper, olje, gorcica | 6
+Pripravi gobe | Gobe zmelji ali drobno nasekljaj in na maslu s timijanom praži, da izgine vsa voda. Ohladi. | gobe, maslo, timijan | 15 | Mokre gobe zmehčajo testo.
+Zavij v pršut | Na folijo položi pršut, nanj gobe, nanje meso. Tesno zvij in daj v hladilnik. | sunka | 30
+Zavij v testo | Odvij folijo, meso zavij v testo in rob zalepi z jajcem. Šiv naj bo spodaj. | listnato, jajca
+Premaži | Premaži z jajcem in z nožem na rahlo zareži vzorec. | jajca
+Peci | Peci na 210 °C. Za rožnato sredino naj bo v mesu 54 °C. || 35 | Termometer tu res pomaga.
+Počivaj | Počakaj 10 minut, potem nareži na debele rezine. || 10`,
+  'Če je testo že temno, meso pa še premrzlo, pokrij s folijo in peci naprej. // Če je dno mehko, ga peci še 5 minut na najnižji rešetki.', '30 min v hladilniku');
+
+/* ---------- JUHE IN PRILOGE ---------- */
+R('gobova', 'Gobova kremna juha', 'predjed', 35, 1, 4, 'Gosta, dišeča, za mrzel dan.', 'brezmesa brezpecice', `
+gobe | 500 | g |||!
+cebula | 1 | kos
+cesen | 2 | strok
+krompir | 1 | kos
+maslo | 40 | g
+jusna | 8 | dl
+smetana | 1.5 | dl
+timijan | 1 | ščepec
+sol | 1 | žlička
+poper | 1 | ščepec`, 'Lonec; Palični mešalnik', `
+Popeci gobe | Gobe nareži in jih na maslu popeci, da porjavijo. Nekaj jih daj na stran za okras. | gobe, maslo | 8
+Dodaj čebulo | Dodaj čebulo, česen in timijan ter popeci, da se zmehča. | cebula, cesen, timijan | 4
+Kuhaj | Dodaj krompir na kocke, prilij juho, posoli in kuhaj. | krompir, jusna, sol | 15
+Zmiksaj | Lonec odstavi, zmiksaj in vmešaj smetano. Popopraj in okrasi. | smetana, poper`,
+  'Če je preredka, jo kuhaj še 5 minut. // Če je pusta, dodaj kapljico limone in sol.');
+
+R('pire', 'Kremast pire krompir', 'predjed', 30, 1, 4, 'Gladek kot oblak, z veliko masla.', 'brezmesa brezpecice otroci klasika', `
+krompir | 1 | kg |||!
+maslo | 80 | g
+mleko | 2 | dl
+orescek | 1 | ščepec
+sol | 1 | žlica`, 'Lonec; Tlačilka za krompir; Kuhalnica', `
+Skuhaj | Krompir olupi, nareži na enake kose in skuhaj v slani vodi. | krompir, sol | 18
+Posuši | Odcedi in ga v vročem loncu pusti minuto, da izpari voda. || 1
+Pretlači | Pretlači ga, ko je še vroč. | krompir || Ne uporabi paličnega mešalnika, ker postane lepljiv.
+Dodaj maslo in mleko | Vmešaj maslo, nato po malem vroče mleko. Dodaj orešček in sol. | maslo, mleko, orescek, sol`,
+  'Če je pregost, dodaj vroče mleko. // Če so grudice, ga pretlači skozi cedilo.');
+
+R('pomfri', 'Pomfri iz pečice', 'predjed', 50, 1, 4, 'Hrustljav, a skoraj brez olja.', 'brezmesa otroci', `
+krompir | 1 | kg |||!
+olje | 3 | žlice
+skrob | 1 | žlica
+sladkapaprika | 1 | žlička
+kecap | 4 | žlice
+sol | 1 | žlička`, 'Velik pekač; Papir za peko; Čista krpa', `
+Nareži | Krompir nareži na prst debele palčke in ga 15 minut namakaj v mrzli vodi. | krompir | 15
+Osuši | Odcedi in ga v krpi zelo dobro osuši. || | Samo suh krompir bo hrustljav.
+Začini | Premešaj s škrobom in papriko, nato z oljem. | skrob, sladkapaprika, olje
+Peci | V eni plasti peci na 220 °C. Na polovici ga obrni. || 30
+Posoli | Posoli ga šele zdaj in postrezi s kečapom. | sol, kecap`,
+  'Če je mehak, ga peci še 7 minut z ventilatorjem. // Če se prime, vzemi papir za peko.');
+
+R('gratin', 'Zapečen krompir s smetano', 'predjed', 80, 1, 6, 'Priloga, zaradi katere pozabiš na meso.', 'brezmesa', `
+krompir | 1.2 | kg |||!
+smetana | 4 | dl | Smetana za kuhanje ||!
+mleko | 1 | dl
+sir | 150 | g
+cesen | 2 | strok
+maslo | 20 | g
+orescek | 1 | ščepec
+sol | 2 | žlički
+poper | 1 | ščepec`, 'Pekač; Lonček; Oster nož ali strgalnik', `
+Nareži | Krompir olupi in nareži na čim tanjše rezine. Ne spiraj ga. | krompir || Škrob na rezinah zgosti smetano.
+Segrej smetano | Smetano, mleko, česen, sol, poper in orešček segrej, da se začne kaditi. | smetana, mleko, cesen, sol, poper, orescek | 4
+Zloži | Pekač namaži z maslom, zloži krompir in ga prelij s smetano. | maslo
+Peci pokrito | Pokrij s folijo in peci na 180 °C. || 40
+Zapeci | Odkrij, potresi s sirom in peci, da je zlat. | sir | 20
+Počakaj | Pusti 10 minut, da se zgosti. || 10`,
+  'Če je krompir še trd, pokrij in peci 10 minut dlje. // Če je tekoče, počakaj še malo, med hlajenjem se zgosti.');
+
+/* ---------- ŠE VEČ SLADKEGA ---------- */
+R('ameriske', 'Ameriške palačinke', 'sladko', 25, 1, 4, 'Debele, puhaste, zložene v stolp.', 'hitro brezmesa brezpecice otroci', `
+moka | 250 | g
+pecilni | 1 | žlica |||!
+sladkor | 2 | žlici
+jajca | 2 | kos
+mleko | 3 | dl
+maslo | 40 | g
+borovnice | 150 | g
+med | 4 | žlice | Javorjev sirup ali med
+sol | 1 | ščepec`, 'Ponev; Dve skledi; Metlica', `
+Zmešaj suho | Moko, pecilni prašek, sladkor in sol zmešaj. | moka, pecilni, sladkor, sol
+Dodaj mokro | Dodaj jajca, mleko in stopljeno maslo. Samo na hitro premešaj. | jajca, mleko, maslo || Majhne grudice pusti.
+Počakaj | Testo naj miruje, da se dvigne. || 5
+Peci | Na srednjem ognju daj v ponev 2 žlici testa. Ko se naredijo mehurčki, obrni. || 2
+Zloži | Zloži jih v stolp, prelij z medom in dodaj borovnice. | med, borovnice`,
+  'Če so ploščate, je testo preredko; dodaj žlico moke. // Če so zunaj temne in znotraj surove, zmanjšaj ogenj.');
+
+R('torta', 'Sočna čokoladna torta', 'sladko', 90, 2, 12, 'Testo zmešaš v eni skledi, uspe vedno.', 'brezmesa praznik otroci', `
+moka | 250 | g
+sladkor | 300 | g
+kakav | 70 | g |||!
+pecilni | 2 | žlički
+soda | 1 | žlička
+jajca | 2 | kos
+mleko | 2.5 | dl
+olje | 1.2 | dl
+kava | 2 | dl | Vroča kava | Vroča voda
+cokolada | 250 | g |||!
+smetana | 2.5 | dl |||!
+sol | 1 | ščepec`, 'Okrogel model 22 do 24 cm; Velika skleda; Mešalnik; Papir za peko', `
+Segrej pečico | Pečico nastavi na 175 °C, model obloži s papirjem. ||
+Zmešaj testo | Zmešaj vse suho. Dodaj jajca, mleko in olje ter mešaj 2 minuti. | moka, sladkor, kakav, pecilni, soda, sol, jajca, mleko, olje | 2
+Prilij kavo | Previdno vmešaj vročo kavo. Testo bo zelo tekoče in tako je prav. | kava || Kave ne boš okusil, čokolado pa bolj.
+Peci | Peci, dokler ni zobotrebec suh. Povsem ohladi. || 45
+Naredi kremo | Smetano segrej, da se kadi, prelij čez koščke čokolade, počakaj in zmešaj. | smetana, cokolada | 3
+Ohladi kremo | Daj jo v hladilnik, da postane mazava. || 40
+Zloži | Torto prereži na pol, namaži sredino, vrh in rob. ||`,
+  'Če se krema zrnati, vmešaj žlico toplega mleka. // Če je vrh izbočen, ga odreži in pojej.');
+
+R('korenckova', 'Korenčkova torta', 'sladko', 80, 2, 12, 'Sočna, z orehi in kremo iz sira.', 'brezmesa praznik', `
+korenje | 300 | g |||!
+moka | 250 | g
+rjavi | 200 | g
+jajca | 3 | kos
+olje | 2 | dl
+orehi | 100 | g
+pecilni | 2 | žlički
+cimet | 2 | žlički
+kremnisir | 300 | g |||!
+maslo | 80 | g | Mehko maslo
+vprahu | 120 | g
+sol | 1 | ščepec`, 'Okrogel model 22 do 24 cm; Mešalnik; Strgalnik', `
+Pripravi | Pečico nastavi na 175 °C. Korenje drobno naribaj. | korenje
+Stepi | Jajca, sladkor in olje mešaj, da je svetlo. | jajca, rjavi, olje | 3
+Dodaj suho | Vmešaj moko, pecilni prašek, cimet in sol, nazadnje korenje in orehe. | moka, pecilni, cimet, sol, korenje, orehi
+Peci | Vlij v model in peci, dokler ni zobotrebec suh. Povsem ohladi. || 45
+Naredi kremo | Maslo in sladkor v prahu mešaj, da je puhasto, na kratko vmešaj hladen sir. | maslo, vprahu, kremnisir | 3 | Predolgo mešan sir postane tekoč.
+Namaži | Torto prereži, namaži sredino in vrh. ||`,
+  'Če je krema mehka, jo za pol ure daj v hladilnik. // Če je sredina mokra, peci še 8 minut.');
+
+R('crumble', 'Jabolka pod hrustljavim posipom', 'sladko', 50, 1, 6, 'Kot jabolčna pita, samo brez testa.', 'brezmesa otroci', `
+jabolka | 1 | kg |||!
+moka | 180 | g
+maslo | 120 | g | Hladno maslo
+rjavi | 100 | g
+sladkor | 2 | žlici
+cimet | 2 | žlički
+limona | 0.5 | kos
+sol | 1 | ščepec`, 'Pekač; Skleda', `
+Pripravi jabolka | Jabolka olupi, nareži na koščke in zmešaj s sladkorjem, cimetom in limono. Daj v pekač. | jabolka, sladkor, cimet, limona
+Naredi drobljenec | Moko, rjavi sladkor, sol in hladno maslo s prsti drobi, da dobiš kepice. | moka, rjavi, sol, maslo || Kepice naj bodo različno velike.
+Potresi | Drobljenec potresi čez jabolka. Ne pritiskaj. ||
+Peci | Peci na 185 °C, da je vrh zlat in ob robu brbota. || 35
+Postrezi | Počakaj 10 minut. Najboljše je toplo, s sladoledom. || 10`,
+  'Če je posip bled, peci še 5 minut na zgornji rešetki. // Če je preveč soka, med jabolka naslednjič vmešaj žlico moke.');
+
+R('sladoled', 'Vanilijev sladoled brez stroja', 'sladko', 15, 1, 8, 'Tri sestavine, zmrzovalnik naredi ostalo.', 'brezmesa brezpecice otroci', `
+smetana | 5 | dl | Hladna sladka smetana ||!
+kondenzirano | 400 | g |||!
+vanilija | 2 | vrečki
+sol | 1 | ščepec`, 'Mešalnik; Posoda za zamrzovanje s pokrovom', `
+Stepi smetano | Zelo hladno smetano stepi, da stoji. | smetana | 4
+Dodaj ostalo | Kondenzirano mleko, vanilijo in sol z žlico nežno vmešaj. | kondenzirano, vanilija, sol || Zdaj lahko dodaš čokolado, piškote ali sadje.
+Zamrzni | Daj v posodo, pokrij in zamrzni za najmanj 6 ur. ||
+Postrezi | Vzemi ga ven 5 minut prej, da se zmehča. || 5`,
+  'Če so ledeni kristali, posoda ni bila dobro zaprta. // Če je premehak, ga pusti čez noč.', '6 ur v zamrzovalniku');
+
+R('churros', 'Churros s čokolado', 'sladko', 35, 2, 4, 'Hrustljave palčke s cimetom in vročo čokolado.', 'brezmesa brezpecice otroci', `
+moka | 200 | g |||!
+maslo | 60 | g
+jajca | 2 | kos
+sladkor | 80 | g
+cimet | 1 | žlica
+cokolada | 120 | g
+smetana | 1.2 | dl
+olje | 1 | l | Olje za cvrtje
+sol | 1 | ščepec`, 'Lonec; Vrečka za brizganje z zvezdastim nastavkom; Globok lonec; Škarje', `
+Skuhaj testo | Zavri 2,5 dl vode, maslo in sol. Stresi vso moko naenkrat in mešaj, da nastane kepa. | maslo, sol, moka | 2
+Dodaj jajca | Počakaj 5 minut, potem jajci vmešaj eno po eno. | jajca | 5
+Napolni vrečko | Testo daj v vrečko z zvezdastim nastavkom. || Nastavek naj bo zvezdast, gladki lahko med cvrtjem počijo.
+Segrej olje | Olja naj bo za 4 cm, lonec največ do polovice. Segrej na 175 °C. | olje | 6 | Ob olju stoj ves čas. Če se vname, pokrij, nikoli z vodo.
+Ocvri | Iztisni 10 cm dolge palčke, odreži s škarjami in ocvri, da so zlate. || 4
+Povaljaj | Še vroče povaljaj v sladkorju s cimetom. | sladkor, cimet
+Naredi čokolado | Smetano segrej, prelij čez čokolado in zmešaj. | smetana, cokolada | 2`,
+  'Če so znotraj surovi, je olje prevroče. // Če se testo razleze, naj se ohladi še 10 minut.');
+
+R('brulee', 'Crème brûlée', 'sladko', 60, 2, 5, 'Vanilijeva krema pod steklom iz karamele.', 'brezmesa praznik', `
+smetana | 5 | dl |||!
+jajca | 5 | kos | Rumenjaki ||!
+sladkor | 80 | g
+vanilija | 1 | vrečka
+rjavi | 5 | žlic | Sladkor za skorjico
+sol | 1 | ščepec`, '5 plitvih skodelic; Globok pekač; Gorilnik ali žar v pečici', `
+Segrej smetano | Smetano, vanilijo in sol segrej, da se kadi. Ne sme zavreti. | smetana, vanilija, sol | 4
+Zmešaj rumenjake | Rumenjake in sladkor z metlico na rahlo zmešaj. Smetano prilivaj počasi. | jajca, sladkor || Če vliješ vse naenkrat, se jajca skuhajo.
+V vodno kopel | Nalij v skodelice, te postavi v pekač in do polovice nalij vročo vodo. ||
+Peci | Peci na 150 °C. Rob je čvrst, sredina se trese kot žele. || 35
+Ohladi | Ohladi in daj v hladilnik za najmanj 3 ure. ||
+Naredi skorjico | Potresi sladkor in ga z gorilnikom ali čisto pod žarom stopi, da zarjavi. | rjavi | 2 | Pazi na roke, karamela je zelo vroča.`,
+  'Če je krema zrnata, je bila pečica prevroča. // Če sladkor ne zarjavi, skodelice prestavi bližje žaru.', '3 ure v hladilniku');
+
+R('kakav', 'Gosta vroča čokolada', 'sladko', 10, 1, 2, 'Tako gosta, da jo ješ z žlico.', 'hitro brezmesa brezpecice otroci', `
+mleko | 4 | dl
+cokolada | 100 | g |||!
+kakav | 1 | žlica
+sladkor | 1 | žlica
+skrob | 2 | žlički
+smetana | 1 | dl | Stepena smetana
+sol | 1 | ščepec`, 'Lonec; Metlica', `
+Zmešaj škrob | Škrob in kakav zmešaj s tremi žlicami hladnega mleka. | skrob, kakav, mleko
+Segrej mleko | Preostalo mleko s sladkorjem in soljo segrej, da se kadi. | mleko, sladkor, sol | 4
+Stopi čokolado | Dodaj nalomljeno čokolado in mešaj, da se stopi. | cokolada | 1
+Zgosti | Vmešaj škrob in ves čas mešaj, da postane gosta. | skrob | 2
+Postrezi | Nalij v skodelici in na vrh daj smetano. | smetana`,
+  'Če je pregosta, prilij mleko. // Če so grudice, jo precedi.');
+
+R('medenjaki', 'Medenjaki', 'sladko', 45, 1, 30, 'Mehki, dišeči in zdržijo cel mesec.', 'brezmesa otroci praznik', `
+moka | 400 | g
+med | 150 | g |||!
+rjavi | 100 | g
+maslo | 80 | g
+jajca | 1 | kos
+medenjakzac | 1 | žlica |||!
+soda | 1 | žlička
+vprahu | 120 | g
+limona | 0.5 | kos`, 'Modelčki; Valjar; Pekač s papirjem; Vrečka za okraševanje', `
+Stopi | Med, sladkor in maslo segrej, da se stopi. Ohladi, da je mlačno. | med, rjavi, maslo | 10
+Zgneti | Dodaj jajce, moko, začimbo in sodo ter zgneti. | jajca, moka, medenjakzac, soda
+Ohladi | Zavij in daj v hladilnik. || 30
+Izreži | Razvaljaj na pol centimetra in izreži oblike. ||
+Peci | Peci na 180 °C. Ven jih vzemi, ko so še mehki. || 9
+Okrasi | Sladkor v prahu zmešaj z nekaj kapljicami limone in okrasi ohlajene. | vprahu, limona`,
+  'Če so trdi, jih v škatli pusti čez noč s koščkom jabolka. // Če se testo lepi, dodaj žlico moke.');
+
+R('krofi', 'Domači krofi', 'sladko', 60, 3, 16, 'Z belim obročkom in marmelado, kot se spodobi.', 'brezmesa klasika praznik', `
+ostramoka | 500 | g |||!
+mleko | 2.5 | dl | Mlačno mleko
+kvas | 7 | g |||!
+jajca | 4 | kos | Rumenjaki | 2 celi jajci
+maslo | 60 | g
+sladkor | 50 | g
+rum | 1 | žlica
+marmelada | 250 | g | Marelična marmelada
+olje | 1 | l | Olje za cvrtje
+vprahu | 3 | žlice
+sol | 1 | žlička`, 'Velika skleda; Obroč ali kozarec 7 cm; Globok lonec s pokrovko; Vrečka s tankim nastavkom; Termometer', `
+Zbudi kvas | Kvas in žličko sladkorja zmešaj v mlačno mleko, da se speni. | kvas, mleko, sladkor | 10
+Zgneti testo | Dodaj moko, rumenjake, sladkor, stopljeno maslo, rum in sol. Gneti, da je gladko in mehko. | ostramoka, jajca, sladkor, maslo, rum, sol | 10
+Vzhajaj | Pokrij in pusti na toplem, da se podvoji. || 60
+Izreži | Testo na debelo, 2 cm, razvaljaj in izreži kroge. Pokrij in naj vzhajajo. || 35
+Segrej olje | Olja naj bo za 5 cm, lonec največ do polovice. Segrej na 165 °C. | olje | 7 | Ob olju stoj ves čas. Če se vname, pokrij, nikoli z vodo.
+Ocvri pokrito | Krofe daj v olje z zgornjo stranjo navzdol in pokrij. || 3 | Para jih napihne, zato dobijo obroček.
+Obrni | Obrni in cvri odkrito še 2 do 3 minute. Odcedi na papirju. || 3
+Napolni | Z vrečko vbrizgaj marmelado in potresi s sladkorjem v prahu. | marmelada, vprahu`,
+  'Če nimajo obročka, so premalo vzhajali. // Če so v sredini surovi, je olje prevroče.', '1,5 ure vzhajanja');
+
+R('princeske', 'Princeske z vanilijevo kremo', 'sladko', 90, 3, 20, 'Votle kroglice, polne kreme.', 'brezmesa praznik', `
+moka | 150 | g
+maslo | 100 | g
+jajca | 4 | kos |||!
+mleko | 5 | dl
+puding | 1 | vrečka | Vanilijev puding v prahu, 40 g
+sladkor | 80 | g
+smetana | 3 | dl
+vprahu | 2 | žlici
+sol | 1 | ščepec`, 'Lonec; Vrečka za brizganje; Pekač s papirjem; Mešalnik', `
+Skuhaj testo | Zavri 2,5 dl vode, maslo in sol. Stresi moko naenkrat in mešaj, da se testo loči od lonca. | maslo, sol, moka | 3
+Dodaj jajca | Počakaj 8 minut. Jajca vmešaj eno po eno, dokler se testo ne sveti. | jajca | 8
+Nabrizgaj | Na pekač naredi kupčke, velike kot oreh, s 5 cm razmika. ||
+Peci | Peci na 200 °C, da so zlate in trde. Pečice ne odpiraj. || 28 | Če jo odpreš prezgodaj, se sesedejo.
+Skuhaj puding | Puding skuhaj z mlekom in sladkorjem. Pokrij s folijo tik ob kremi in ohladi. | mleko, puding, sladkor | 5
+Naredi kremo | Hladen puding zmešaj, da je gladek, in vmešaj stepeno smetano. | smetana
+Napolni | Princeske prereži, napolni s kremo in potresi s sladkorjem. | vprahu || Napolni jih tik pred serviranjem.`,
+  'Če so mehke, jih v ugasnjeni pečici suši še 10 minut. // Če je testo preredko za brizganje, je šlo noter preveč jajc.');
+
+R('potica', 'Orehova potica', 'sladko', 90, 3, 16, 'Prava domača, za praznike in za ponos.', 'brezmesa klasika praznik', `
+ostramoka | 500 | g |||!
+mleko | 2.5 | dl | Mlačno mleko za testo
+kvas | 7 | g |||!
+sladkor | 60 | g
+jajca | 3 | kos
+maslo | 80 | g
+orehi | 500 | g | Mleti orehi | Mleti lešniki ali mandlji |!
+med | 150 | g
+mleko.n | 2 | dl | Vroče mleko za nadev
+cimet | 1 | žlička
+rum | 2 | žlici
+sol | 1 | žlička`, 'Potičnik ali model za šarkelj; Valjar; Čista krpa; Zobotrebec', `
+Zbudi kvas | Kvas in žličko sladkorja zmešaj v mlačno mleko, da se speni. | kvas, mleko, sladkor | 10
+Zgneti testo | Dodaj moko, sladkor, dve jajci, stopljeno maslo in sol. Gneti, da je gladko. | ostramoka, sladkor, jajca, maslo, sol | 10
+Vzhajaj | Pokrij in počakaj, da se podvoji. || 60
+Naredi nadev | Orehe prelij z vročim mlekom, dodaj med, cimet in rum. Ko je mlačno, vmešaj jajce. | orehi, mleko.n, med, cimet, rum, jajca || Nadev naj bo mazav, ne tekoč.
+Razvaljaj | Na pomokani krpi razvaljaj testo na debelino pol centimetra. ||
+Namaži in zvij | Nadev namaži čisto do roba in s krpo tesno zvij. Daj v namaščen model s šivom navzgor. || | Zrak med plastmi naredi luknje.
+Prebodi in vzhajaj | Z zobotrebcem jo večkrat prebodi, pokrij in pusti. || 45
+Peci | Peci na 170 °C. Če vrh temni, ga pokrij s folijo. || 60
+Ohladi | V modelu pusti 15 minut, zvrni in razreži šele hladno. || 15`,
+  'Če poči, je imela premalo luknjic ali premalo časa za vzhajanje; okus je isti. // Če se plasti ločijo, je bil nadev prevroč ali presuh.', '2 uri vzhajanja');
+
+R('makroni', 'Francoski makroni', 'sladko', 90, 3, 20, 'Najtežji v tej aplikaciji. Ko uspejo, si mojster.', 'brezmesa praznik', `
+mandljeva | 120 | g |||!
+vprahu | 200 | g
+jajca | 100 | g | Beljaki, približno 3 | Nadomestka za beljake tu ni |!
+sladkor | 60 | g
+cokolada | 100 | g
+smetana | 1 | dl
+sol | 1 | ščepec`, 'Kuhinjska tehtnica; Mešalnik; Vrečka z gladkim nastavkom; Dva pekača s papirjem; Cedilo', `
+Presej | Mandljevo moko in sladkor v prahu dvakrat presej. Grudice zavrzi. | mandljeva, vprahu || Tehtaj na gram natančno.
+Stepi beljake | Beljake s soljo stepaj, počasi dodajaj sladkor, da je sneg trd in svetleč. | jajca, sol, sladkor | 7
+Združi | Suho v dveh delih vmešaj v sneg. Mešaj, dokler testo ne teče z žlice kot gost trak. || | Prav je, ko se trak v 20 sekundah zlije.
+Nabrizgaj | Naredi 3 cm velike krogce. S pekačem nekajkrat udari ob pult, da gre zrak ven. ||
+Posuši | Pusti na zraku, dokler se površina ob dotiku ne lepi več. || 40
+Peci | Peci na 150 °C, da se dvignejo in imajo spodaj »nogico«. Popolnoma ohladi. || 14
+Naredi nadev | Smetano segrej, prelij čez čokolado in zmešaj. Ohladi, da je mazavo. | smetana, cokolada | 30
+Zloži | Po dva zlepi s kremo in čez noč pusti v hladilniku. || | Naslednji dan so veliko boljši.`,
+  'Če popokajo, so se premalo sušili. // Če nimajo nogic, je bilo testo predolgo mešano.', 'čez noč v hladilniku');
+
+R('rogljicki', 'Pravi masleni rogljički', 'sladko', 90, 3, 12, 'Cel dan čakanja za zajtrk, ki ga ne pozabiš.', 'brezmesa praznik', `
+ostramoka | 500 | g |||!
+mleko | 2.8 | dl | Hladno mleko
+kvas | 7 | g |||!
+sladkor | 50 | g
+maslo | 40 | g | Maslo za testo
+maslo.p | 250 | g | Hladno maslo za plasti | Nadomestka ni, okus je v maslu |!
+jajca | 1 | kos
+sol | 10 | g`, 'Valjar; Papir za peko; Oster nož; Dva pekača', `
+Zgneti testo | Moko, mleko, kvas, sladkor, maslo za testo in sol gneti, da je gladko. Daj v hladilnik za 1 uro. | ostramoka, mleko, kvas, sladkor, maslo, sol | 5
+Pripravi maslo | Hladno maslo med dvema papirjema potolci v kvadrat 18 × 18 cm. Naj ostane hladno. | maslo.p
+Zavij maslo | Testo razvaljaj na 26 × 26 cm, maslo položi postrani na sredino in zapri kot pismo. ||
+Prvo zlaganje | Razvaljaj na dolg pravokotnik in zloži na tretjine. V hladilnik. || 45 | Če maslo uhaja, je pretoplo. Takoj v hladilnik.
+Ponovi | Razvaljaj in zloži še dvakrat, vsakič vmes 45 minut v hladilniku. || 45
+Oblikuj | Razvaljaj na 4 mm, nareži dolge trikotnike in jih zvij od širokega konca. ||
+Vzhajaj | Pokrij in pusti na sobni temperaturi, da so puhasti. || 120 | Ne na pretoplem, sicer se maslo stopi.
+Peci | Premaži z jajcem in peci na 200 °C, da so temno zlati. | jajca | 18`,
+  'Če med peko izteka maslo, so premalo vzhajali. // Če so znotraj testeni, jih peci še 4 minute.', '5 ur počitka');
+
 // Brez posebnih sestavin in brez posebnega znanja
-for (const id of ['palacinke', 'bananin', 'muffini', 'prazenec', 'krompir', 'bolognese', 'bruschetta', 'bucna']) RECEPTI.find(r => r.id === id).oznake.push('lahko');
-const PRVI = ['makaroni', 'palacinke', 'toast', 'smetanov', 'kolac', 'jajca', 'pesto', 'prazenriz', 'paradiznikova', 'snite', 'fizolova', 'mlecniriz', 'grska', 'bananin', 'smuti', 'krompir', 'tiramisu', 'brownie', 'pica', 'burger'];
+for (const id of ['palacinke', 'bananin', 'muffini', 'prazenec', 'krompir', 'bolognese', 'bucna', 'sirovi', 'alfredo', 'kroglice', 'quesadilla', 'rezanci', 'pire', 'pomfri', 'gobova', 'gratin', 'ameriske', 'crumble', 'kakav', 'sladoled']) RECEPTI.find(r => r.id === id).oznake.push('lahko');
+const PRVI = ['makaroni', 'alfredo', 'palacinke', 'burger', 'sirovi', 'rebrca', 'tiramisu', 'smetanov', 'ameriske', 'quesadilla', 'kroglice', 'torta', 'pica', 'krilca', 'kakav', 'toast', 'steak', 'brownie', 'ocvrt', 'kolac', 'rezanci', 'crumble', 'pulled', 'njoki', 'churros', 'carbonara', 'sladoled', 'pecenka', 'jajca', 'krofi'];
 RECEPTI.sort((a, b) => (PRVI.indexOf(a.id) + 1 || 99) - (PRVI.indexOf(b.id) + 1 || 99));

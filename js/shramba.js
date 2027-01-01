@@ -1,6 +1,6 @@
 // Stanje na napravi. Predpona loči aplikacijo od drugih na isti domeni.
 const K = 'atijeva-kuhna:v1';
-const ZAC = { ime: 'ati', key: '', fav: [], doma: null, nakup: [], moji: [], imam: {}, ocene: {}, opombe: {}, skuhano: [], por: {}, glas: false };
+const ZAC = { ime: 'ati', key: '', nemara: 'koščki paradižnika (gladka mezga ali omaka je v redu)', fav: [], doma: null, nakup: [], moji: [], imam: {}, ocene: {}, opombe: {}, skuhano: [], por: {}, glas: false };
 export const S = (() => { try { return { ...ZAC, ...JSON.parse(localStorage.getItem(K) || '{}') }; } catch { return { ...ZAC }; } })();
 export function save() { try { localStorage.setItem(K, JSON.stringify(S)); return true; } catch { return false; } }
 // Lastne fotografije so prevelike za localStorage

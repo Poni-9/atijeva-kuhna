@@ -62,16 +62,16 @@ const SHEMA = obj({
 });
 const PRAVILA = `Si izkušen domač kuhar in pišeš v slovenščini za hobi kuharja, ki ima rad preproste jedi.
 Pravila za recept:
-- kuhar je začetnik: izberi najbolj preprosto preverjeno domačo različico; razmerja in temperature morajo biti pravilna
+- kuhar je začetnik: izberi najbolj preprosto preverjeno domačo različico; če pa sam želi nekaj zapletenega, mu daj res zahtevnejšo jed, razloženo zelo jasno; razmerja in temperature morajo biti pravilna
 - nič posebnega: samo poceni, vsakdanje sestavine, ki jih ima vsaka slovenska trgovina in večina ljudi doma; nobenih eksotičnih ali dragih stvari
 - jed mora biti res okusna: povej, kje nastane okus (dobro zapeci, dosoli na koncu, kaj kislega ali masla za konec)
-- največ 9 sestavin (brez soli, popra in olja), čim manj posode, nič, kar zahteva spretnost
+- največ 9 sestavin (brez soli, popra in olja; pri zahtevnejši jedi 12), čim manj posode, nič, kar zahteva spretnost
 - brez kuharskih izrazov (blanširaj, deglaziraj, reduciraj, al dente); povej z navadnimi besedami, na kateri ogenj in kaj se mora videti
 - želja je lahko narekovana in ima napake pri prepoznavi; razberi smisel. Če je nejasna, izberi najbolj priljubljeno domačo jed, ki ustreza
 - samo sestavine iz običajne slovenske trgovine, merske enote g, ml, kos, žlica, žlička, strok, ščepec
 - količina je število (za "po okusu" daj 0 in enoto "po okusu")
 - vsaka sestavina ima kratek id (npr. "maslo") in 1 do 3 konkretne nadomestke z razmerjem; če nadomestka res ni, prazen seznam
-- koraki: 3 do 7, v vsakem eno opravilo, naslov do 4 besede v velelniku, besedilo 1 do 3 kratke povedi, kaj vidiš ali vonjaš, ko je prav; "sestavine" so id-ji, ki jih v koraku rabiš; "minut" samo, kadar se meri čas, sicer 0; namig lahko prazen
+- koraki: 3 do 9, v vsakem eno opravilo, naslov do 4 besede v velelniku, besedilo 1 do 3 kratke povedi, kaj vidiš ali vonjaš, ko je prav; "sestavine" so id-ji, ki jih v koraku rabiš; "minut" samo, kadar se meri čas, sicer 0; namig lahko prazen
 - tezavnost 1 do 3, največ 3 samo, če drugače ne gre
 - pri mesu, ribah in jajcih napiši varno pečenost (piščanec 74 °C v sredini)
 - resitve: 1 do 2 povedi v obliki "Če ..., naredi ..."
@@ -90,7 +90,7 @@ function vRecept(x) {
   };
 }
 export async function novRecept(zelja, { doma = [], parts = [], bilo = [] } = {}) {
-  return vRecept(await vprasaj({ parts, schema: SHEMA, text: `${PRAVILA}\n\nŽelja: ${zelja || 'Predlagaj najboljšo jed iz sestavin na fotografiji.'}\n${parts.length ? 'Na fotografiji je, kar ima na voljo. Uporabi, kar res vidiš.\n' : ''}${doma.length ? 'Doma ima: ' + doma.join(', ') + '. Uporabi to, kadar se ujema z željo.\n' : ''}${bilo.length ? 'Te jedi je že videl in hoče nekaj DRUGEGA: ' + bilo.join(', ') + '.\n' : ''}Izberi eno jed, ki želji najbolj ustreza, in vrni cel recept kot JSON.` }));
+  return vRecept(await vprasaj({ parts, schema: SHEMA, text: `${PRAVILA}\n\n${S.nemara ? 'Tega NE mara in ne sme biti v jedi: ' + S.nemara + '\n' : ''}Želja: ${zelja || 'Predlagaj najboljšo jed iz sestavin na fotografiji.'}\n${parts.length ? 'Na fotografiji je, kar ima na voljo. Uporabi, kar res vidiš.\n' : ''}${doma.length ? 'Doma ima: ' + doma.join(', ') + '. Uporabi to, kadar se ujema z željo.\n' : ''}${bilo.length ? 'Te jedi je že videl in hoče nekaj DRUGEGA: ' + bilo.join(', ') + '.\n' : ''}Izberi eno jed, ki želji najbolj ustreza, in vrni cel recept kot JSON.` }));
 }
 export async function prilagodi(r, manjka, opis) {
   const x = vRecept(await vprasaj({ schema: SHEMA, text: `${PRAVILA}\n\nPrilagodi ta recept. ${manjka.length ? 'Teh sestavin NI in jih ne smeš uporabiti: ' + manjka.join(', ') + '.' : ''} ${opis || ''}\nOhrani jed čim bolj podobno. V opisu v eni povedi povej, kaj je drugače.\nRecept:\n${kratko(r)}` }));

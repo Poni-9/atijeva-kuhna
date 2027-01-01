@@ -14,6 +14,27 @@ export const SESTAVINE = {
   cedar: ['Sir v rezinah (čedar)', 'H', ['Gavda, edamec ali toast sir']],
   feta: ['Feta', 'H', ['Mladi kozji sir', 'Albuminska skuta s ščepcem soli']],
   sunka: ['Šunka', 'M', ['Salama ali prekajena slanina', 'Brez mesa: izpusti in daj malo več sira']],
+  sir: ['Sir za topljenje (gavda, edamec)', 'H', ['Čedar ali toast sir', 'Mocarela in malo parmezana']],
+  skuta: ['Skuta', 'H', ['Ricotta', 'Kremni sir, pomešan z jogurtom']],
+  listnato: ['Listnato testo', 'H', ['Maslen krhki zavitek iz hladilnika ali kvašeno testo za pico']],
+  njoki: ['Krompirjevi njoki', 'H', ['Kratke testenine']],
+  rebrca: ['Svinjska rebrca', 'M', ['Svinjski vrat v debelih rezinah, peci 1 uro manj']],
+  plece: ['Svinjsko pleče', 'M', ['Svinjski vrat']],
+  krilca: ['Piščančja krilca', 'M', ['Piščančja bedrca, peci 10 min dlje']],
+  biftek: ['Goveji steak (ramstek ali rebro)', 'M', ['Svinjski vrat v rezinah, dobro pečen']],
+  file: ['Goveji file v kosu', 'M', ['Svinjski file, pečen do 70 °C v sredini']],
+  bedra: ['Piščančja bedra', 'M', ['Piščančja krača ali krilca']],
+  trebuh: ['Svinjski trebuh ali vrat s kožo', 'M', ['Svinjsko pleče s kožo']],
+  lignji: ['Očiščeni lignji', 'M', ['Ribji file, narezan na trakove']],
+  rezanci: ['Kitajski ali jajčni rezanci', 'S', ['Špageti']],
+  bbq: ['BBQ omaka', 'S', ['Kečap, žlica medu, žlica sojine omake in ščepec dimljene paprike']],
+  kecap: ['Kečap', 'S', ['Paradižnikova mezga z žličko medu in kisa']],
+  kumarice: ['Kisle kumarice', 'S', ['Izpusti']],
+  skrob: ['Jedilni škrob', 'S', ['Gladka moka, dvakrat toliko']],
+  kondenzirano: ['Sladko kondenzirano mleko', 'S', ['Čokoladno-lešnikov namaz, pomešan s smetano']],
+  mandljeva: ['Mandljeva moka', 'S', ['Zelo fino zmleti mandlji brez lupine']],
+  medenjakzac: ['Začimba za medenjake', 'D', ['Cimet in ščepec mletih klinčkov']],
+  puding: ['Vanilijev puding v prahu', 'S', ['Jedilni škrob in vanilijev sladkor']],
   slanina: ['Panceta ali guanciale', 'M', ['Prekajena slanina v kockah', 'Brez mesa: na maslu popražene bučke ali gobe']],
   govedina: ['Goveje meso za golaž', 'M', ['Svinjsko pleče, kuhaj približno 45 min manj']],
   mleto: ['Mleto meso (mešano ali goveje)', 'M', ['Mleti puran ali piščanec', 'Brez mesa: kuhana rjava leča']],
@@ -53,7 +74,7 @@ export const SESTAVINE = {
   riz: ['Riž', 'S', ['Kuskus ali kuhan krompir kot priloga']],
   rizrizota: ['Riž za rižoto (arborio)', 'S', ['Okroglozrnat riž, mešaj pogosteje', 'Ješprenj, kuhaj približno 20 min dlje']],
   pelati: ['Pelati v pločevinki', 'S', ['Pasata v isti količini', 'Zrel svež paradižnik, kuhaj 10 min dlje']],
-  pasata: ['Paradižnikova pasata', 'S', ['Zmleti pelati', 'Paradižnikov koncentrat in voda v razmerju 1 : 4']],
+  pasata: ['Paradižnikova mezga (gladka)', 'S', ['Pelati, zmiksani do gladkega', 'Paradižnikov koncentrat in voda v razmerju 1 : 4']],
   koncentrat: ['Paradižnikov koncentrat', 'S', ['Trikratna količina pasate, pokuhaj jo']],
   jusna: ['Jušna osnova', 'S', ['Voda in jušna kocka', 'Slana voda z lovorovim listom in korenčkom']],
   kokosovo: ['Kokosovo mleko', 'S', ['Sladka smetana za kuhanje']],
@@ -116,4 +137,4 @@ export const SESTAVINE = {
 export const OSNOVA = ['sol', 'poper', 'olje', 'sladkor', 'moka', 'jajca', 'mleko', 'maslo', 'cebula', 'cesen'];
 
 // Največkrat uporabljeno, pokaže se najprej
-export const POGOSTO = ['jajca', 'mleko', 'maslo', 'moka', 'sladkor', 'cebula', 'cesen', 'krompir', 'korenje', 'paradiznik', 'paprika', 'solata', 'spageti', 'riz', 'kruh', 'pelati', 'mleto', 'prsi', 'sunka', 'cedar', 'parmezan', 'smetana', 'kisla', 'jogurt', 'jabolka', 'banane', 'cokolada', 'marmelada'];
+export const POGOSTO = ['jajca', 'mleko', 'maslo', 'moka', 'sladkor', 'cebula', 'cesen', 'krompir', 'korenje', 'paprika', 'solata', 'spageti', 'riz', 'kruh', 'pasata', 'sir', 'mleto', 'prsi', 'sunka', 'cedar', 'parmezan', 'smetana', 'kisla', 'jogurt', 'jabolka', 'banane', 'cokolada', 'marmelada'];
