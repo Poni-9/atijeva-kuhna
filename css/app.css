@@ -222,3 +222,4 @@ label{font-weight:600;display:grid;gap:8px}
 .trak{padding-left:15vw;padding-right:15vw}.trak button{flex-basis:70vw}
 .pod p{text-wrap:balance}
 @media(min-width:680px){.trak{padding-left:160px;padding-right:160px}.trak button{flex-basis:360px}}
+.uvod{box-shadow:0 2px 0 var(--emajl)}.uvod::after{bottom:-3px}
