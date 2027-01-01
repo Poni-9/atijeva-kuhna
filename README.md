@@ -2,8 +2,8 @@
 
 Aplikacija z recepti za hobi kuharja: https://poni-9.github.io/atijeva-kuhna/
 
-- 34 receptov s fotografijami, tudi brez interneta
-- pri vsaki sestavini gumb **Nimam** in konkretni nadomestki, ki se zapišejo v korake
+- 47 receptov s fotografijami, tudi brez interneta
+- dotik sestavine, ki je nimaš, takoj pokaže nadomestek in ga zapiše v korake
 - kuhanje korak po korak z velikim besedilom in štoparicami, zaslon ostane prižgan
 - zaloga doma, nakupovalni seznam, ocene, opombe in lastne fotografije
 - AI kuhar (Gemini, lasten ključ): nov recept iz želje, glasu ali slike hladilnika

@@ -13,6 +13,7 @@ export const SESTAVINE = {
   mocarela: ['Mocarela', 'H', ['Mlada gavda ali edamec za topljenje', 'Burrata, kadar je jed hladna']],
   cedar: ['Sir v rezinah (čedar)', 'H', ['Gavda, edamec ali toast sir']],
   feta: ['Feta', 'H', ['Mladi kozji sir', 'Albuminska skuta s ščepcem soli']],
+  sunka: ['Šunka', 'M', ['Salama ali prekajena slanina', 'Brez mesa: izpusti in daj malo več sira']],
   slanina: ['Panceta ali guanciale', 'M', ['Prekajena slanina v kockah', 'Brez mesa: na maslu popražene bučke ali gobe']],
   govedina: ['Goveje meso za golaž', 'M', ['Svinjsko pleče, kuhaj približno 45 min manj']],
   mleto: ['Mleto meso (mešano ali goveje)', 'M', ['Mleti puran ali piščanec', 'Brez mesa: kuhana rjava leča']],
@@ -48,6 +49,7 @@ export const SESTAVINE = {
   drobtine: ['Drobtine', 'S', ['Zdrobljen prepečenec ali koruzni kosmiči']],
   spageti: ['Špageti', 'S', ['Katerekoli dolge testenine', 'Peresniki ali polžki']],
   lazanja: ['Listi za lazanjo', 'S', ['Na pol skuhani široki rezanci', 'Tanke palačinke namesto listov']],
+  pesto: ['Pesto', 'S', ['Oljčno olje, strt česen, bazilika in parmezan', 'Kremni sir in strok česna']],
   riz: ['Riž', 'S', ['Kuskus ali kuhan krompir kot priloga']],
   rizrizota: ['Riž za rižoto (arborio)', 'S', ['Okroglozrnat riž, mešaj pogosteje', 'Ješprenj, kuhaj približno 20 min dlje']],
   pelati: ['Pelati v pločevinki', 'S', ['Pasata v isti količini', 'Zrel svež paradižnik, kuhaj 10 min dlje']],
@@ -82,6 +84,7 @@ export const SESTAVINE = {
   buca: ['Buča hokaido', 'Z', ['Maslena buča, to olupi', 'Korenje in malo sladkega krompirja']],
   solata: ['Solata', 'Z', ['Kitajsko zelje ali rukola']],
   rimska: ['Rimska solata', 'Z', ['Ledenka ali endivija']],
+  kumara: ['Kumara', 'Z', ['Paprika ali redkvice']],
   avokado: ['Avokado', 'Z', ['Žlica kisle smetane']],
   koruza: ['Koruza', 'S', ['Grah ali na kocke narezana paprika']],
   limona: ['Limona', 'Z', ['Limeta', 'Za kislino: žlica vinskega kisa']],
@@ -111,3 +114,6 @@ export const SESTAVINE = {
 };
 // To ima doma skoraj vsak, zato je na začetku že označeno.
 export const OSNOVA = ['sol', 'poper', 'olje', 'sladkor', 'moka', 'jajca', 'mleko', 'maslo', 'cebula', 'cesen'];
+
+// Največkrat uporabljeno, pokaže se najprej
+export const POGOSTO = ['jajca', 'mleko', 'maslo', 'moka', 'sladkor', 'cebula', 'cesen', 'krompir', 'korenje', 'paradiznik', 'paprika', 'solata', 'spageti', 'riz', 'kruh', 'pelati', 'mleto', 'prsi', 'sunka', 'cedar', 'parmezan', 'smetana', 'kisla', 'jogurt', 'jabolka', 'banane', 'cokolada', 'marmelada'];

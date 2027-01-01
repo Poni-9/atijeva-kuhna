@@ -1,5 +1,5 @@
 import { RECEPTI } from './recepti.js';
-import { SESTAVINE, PREDALI, OSNOVA } from './sestavine.js';
+import { SESTAVINE, PREDALI, OSNOVA, POGOSTO } from './sestavine.js';
 import { S, save, slike, prenos } from './shramba.js';
 import * as AI from './ai.js';
 
@@ -36,8 +36,8 @@ function kol(a, f = 1) {
 const recept = id => RECEPTI.find(r => r.id === id) || S.moji.find(r => r.id === id);
 const baza = id => id.split('.')[0];
 const por = r => S.por[r.id] || r.por, fak = r => por(r) / r.por;
-// 1 = imam, 0 = nimam, 's2' = uporabim tretji nadomestek
-const stanje = (r, a) => { const v = S.imam[r.id]?.[a.id]; return v !== undefined ? v : S.doma.includes(baza(a.id)) ? 1 : null; };
+// 1 = imam (privzeto), 's2' = nimam in uporabim tretji nadomestek, 0 = nimam in nadomestka ni
+const stanje = (r, a) => { const v = S.imam[r.id]?.[a.id]; return v === undefined || v === null || v === 1 ? 1 : a.sub.length ? (typeof v === 'string' && a.sub[+v.slice(1)] ? v : 's0') : 0; };
 const zam = (r, a) => { const v = stanje(r, a); return typeof v === 'string' ? a.sub[+v.slice(1)] : ''; };
 const manjka = r => r.ses.filter(a => !['sol', 'poper'].includes(baza(a.id)) && !S.doma.includes(baza(a.id)) && !(r.ai && S.doma.some(d => ren(SESTAVINE[d]?.[0] || '') === ren(a.ime)))).filter((a, i, l) => l.findIndex(b => baza(b.id) === baza(a.id)) === i);
 const vsi = () => [...S.moji, ...RECEPTI];
@@ -53,25 +53,25 @@ okno.addEventListener('click', e => { if (e.target === okno) okno.close(); });
 /* ---------- pogledi ---------- */
 const krožniki = () => {
   const h = new Date().getHours(), m = new Date().getMonth(), jesen = m > 8 || m < 2;
-  const L = h < 11 ? ['palacinke', 'vaflji', 'shakshuka', 'muffini', 'prazenec'] : h < 16 ? ['pica', 'bolognese', 'piscanec', 'losos', 'tiramisu'] : ['carbonara', 'tiramisu', jesen ? 'bucna' : 'caprese', 'burger', 'brownie'];
+  const L = h < 11 ? ['palacinke', 'jajca', 'snite', 'smuti', 'prazenec'] : h < 16 ? ['makaroni', 'smetanov', jesen ? 'fizolova' : 'grska', 'palacinke', 'kolac'] : ['makaroni', 'tiramisu', jesen ? 'paradiznikova' : 'grska', 'toast', 'palacinke'];
   const d = Math.floor(Date.now() / 864e5), ost = RECEPTI.filter(r => !L.includes(r.id)); return [...L.map(recept), ost[d * 7 % ost.length], ost[(d * 7 + 11) % ost.length]];
 };
 const pozdrav = () => { const h = new Date().getHours(); return h < 10 ? 'Dobro jutro' : h < 18 ? 'Dober dan' : 'Dober večer'; };
-const FIL = [['vse', 'Vse'], ['fav', 'Priljubljene'], ['sladko', 'Sladko'], ['glavno', 'Glavne jedi'], ['predjed', 'Predjedi in juhe'], ['hitro', 'Do 30 minut'], ['brezmesa', 'Brez mesa'], ['brezpecice', 'Brez pečice'], ['otroci', 'Za otroke'], ['moji', 'Iz AI']];
-let fil = 'vse', isk = '', trakPoz = 0;
+const FIL = [['lahko', 'Enostavne'], ['vse', 'Vse'], ['sladko', 'Sladko'], ['glavno', 'Glavne jedi'], ['predjed', 'Juhe in predjedi'], ['hitro', 'Do 30 minut'], ['fav', 'Priljubljene'], ['moji', 'Iz AI']];
+let fil = 'lahko', isk = '', trakPoz = 0;
 function zadetki(q, L = vsi()) {
   const w = ren(q).split(/[^a-z0-9]+/).filter(x => x.length > 2 && !['nekaj', 'kaj', 'bi', 'rad', 'jedel', 'hocem', 'imam', 'brez', 'zelim', 'recept', 'naredi', 'hitro', 'hitrega', 'lahko', 'mogoce', 'danes', 'samo', 'nekaj', 'dobrega'].includes(x));
   if (!w.length) return [];
-  return L.map(r => { const i = ren(r.ime), s = ren(r.ses.map(a => a.ime).join(' ')), o = ren(r.opis + ' ' + r.vrsta); let t = 0; for (const x of w) { const k = x.length > 5 ? x.slice(0, -2) : x.length > 4 ? x.slice(0, -1) : x; if (i.includes(k)) t += 5; else if (s.includes(k)) t += 2; else if (o.includes(k)) t += 1; } return { r, t }; }).filter(a => a.t).sort((a, b) => b.t - a.t);
+  return L.map(r => { const i = ren(r.ime), s = ren(r.ses.map(a => a.ime).join(' ')), o = ren(r.opis + ' ' + r.vrsta); let t = 0; for (const x of w) { const k = x.startsWith('piscan') ? 'piscan' : x.startsWith('cesn') ? 'ces' : x.startsWith('jajc') ? 'jaj' : x.length > 5 ? x.slice(0, -2) : x.length > 4 ? x.slice(0, -1) : x; if (i.includes(k)) t += 5; else if (s.includes(k)) t += 2; else if (o.includes(k)) t += 1; } return { r, t }; }).filter(a => a.t).sort((a, b) => b.t - a.t);
 }
-const jed = (r, pod) => `<button class="jed" data-a="odpri" data-id="${r.id}"><div class="s">${img(r, true)}${S.fav.includes(r.id) ? `<span class="sr">${ik('srce')}</span>` : ''}</div><h3>${esc(r.ime)}</h3>${pod || `<p>${casT(r.cas)}${r.cakanje ? ', nato ' + esc(r.cakanje) : ''}</p>`}</button>`;
+const jed = (r, pod, izDoma) => `<button class="jed" data-a="odpri" ${izDoma ? 'data-doma' : ''} data-id="${r.id}"><div class="s">${img(r, true)}${S.fav.includes(r.id) ? `<span class="sr">${ik('srce')}</span>` : ''}</div><h3>${esc(r.ime)}</h3>${pod || `<p>${casT(r.cas)}${r.cakanje ? ', nato ' + esc(r.cakanje) : ''}</p>`}</button>`;
 function seznam() {
   let L = vsi();
   if (isk.trim()) L = zadetki(isk).map(a => a.r);
   else if (fil === 'fav') L = L.filter(r => S.fav.includes(r.id)); else if (fil === 'moji') L = S.moji; else if (fil === 'hitro') L = L.filter(r => r.cas <= 30 && !r.cakanje);
   else if (fil !== 'vse') L = L.filter(r => r.vrsta === fil || r.oznake?.includes(fil));
   const ai = isk.trim() ? `<div class="pas"><h2>${L.length ? 'Ni pravo?' : 'Tega še ni med recepti'}</h2><button class="g moder" data-a="vprasaj">${ik('kapa')}AI naj poišče: ${esc(isk.trim().slice(0, 40))}</button></div>` : '';
-  if (!L.length && !ai) return `<div class="prazno"><p>${fil === 'fav' ? 'Pri receptu se dotakni srčka in shranil se bo sem.' : 'Tukaj se zbirajo recepti, ki ti jih najde AI kuhar.'}</p>${fil === 'moji' ? '<a class="g moder" href="#/ai">Odpri AI kuharja</a>' : ''}</div>`;
+  if (!L.length && !ai) return `<div class="prazno"><p>${fil === 'fav' ? 'Pri receptu se dotakni srčka in shranil se bo sem.' : 'Tukaj se zbirajo recepti, ki ti jih najde AI.'}</p>${fil === 'moji' ? '<a class="g moder" href="#/ai">Odpri AI kuharja</a>' : ''}</div>`;
   return `<div class="mreza">${L.map(r => jed(r)).join('')}</div>${ai}`;
 }
 function domov() {
@@ -79,7 +79,7 @@ function domov() {
   app.innerHTML = `<header class="uvod prt"><div class="glava pad"><h1>${pozdrav()}, ${esc(S.ime)}.<br>Kaj bo danes?</h1><a class="krog" href="#/nastavitve" aria-label="Nastavitve">${ik('zob')}</a></div>
   <div class="trak" aria-label="Predlogi za danes">${K.map(r => `<button data-a="odpri" data-id="${r.id}" aria-label="${esc(r.ime)}"><div class="kroznik">${img(r, false, false)}</div></button>`).join('')}</div>
   <div class="pod pad"><h2></h2><p></p><div class="pik">${K.map(() => '<i></i>').join('')}</div></div></header>
-  <div class="pad"><label class="isk">${ik('isci')}<span class="skrit">Išči recept</span><input id="isk" type="search" enterkeyhint="search" autocomplete="off" placeholder="Jed ali sestavina" value="${esc(isk)}"></label></div>
+  <div class="pad"><label class="isk">${ik('isci')}<span class="skrit">Išči recept</span><input id="isk" type="search" enterkeyhint="search" autocomplete="off" placeholder="Išči jed" value="${esc(isk)}"></label>${Rec ? `<button class="g glavni sirok" style="margin-top:12px" data-a="povej">${ik('mic')}Povej, kaj bi jedel</button>` : `<a class="g glavni sirok" style="margin-top:12px" href="#/ai">${ik('kapa')}AI naj predlaga</a>`}</div>
   ${namesti()}
   <div class="cipi" role="group" aria-label="Vrsta jedi">${FIL.map(([k, t]) => `<button class="c" data-a="fil" data-id="${k}" aria-pressed="${k === fil}">${t}</button>`).join('')}</div><div id="sez">${seznam()}</div>`;
   const t = $('.trak'), P = [...t.children], pik = [...app.querySelectorAll('.pik i')]; let bil = -1, caka = false;
@@ -94,24 +94,43 @@ function domov() {
   $('#isk').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 }
 
-let domaP = 'zaloga';
+let domaP = 'zaloga', vseSes = false;
+const ploscica = k => { const on = S.doma.includes(k); return `<button class="pl" data-a="zaloga" data-id="${k}" aria-pressed="${on}"><span class="k">${ik('da')}</span>${esc(SESTAVINE[k][0].replace(/ \(.*| v pločevinki| v rezinah| z dobro skorjo/g, ''))}</button>`; };
+const gumbDoma = () => { const n = vsi().filter(r => manjka(r).length < 3).length; return `<button class="g glavni sirok" data-a="domaP" data-id="jedi">${n ? `Pokaži, kaj lahko skuham (${n})` : 'Pokaži, čemu sem najbližje'}</button>`; };
 function doma() {
-  const L = vsi().map(r => ({ r, m: manjka(r) })).sort((a, b) => a.m.length - b.m.length || a.r.cas - b.r.cas), vse = L.filter(a => !a.m.length).length;
-  const pod = a => !a.m.length ? '<p class="da">Imaš vse</p>' : `<p class="ne">Manjka: ${esc(a.m.slice(0, 3).map(x => x.ime.toLowerCase()).join(', '))}${a.m.length > 3 ? ' in še ' + (a.m.length - 3) : ''}</p>`;
-  app.innerHTML = `<header class="top"><h1>Kaj imam doma</h1><p>Dotakni se vsega, kar imaš. Aplikacija pove, kaj lahko skuhaš in kaj manjka.</p></header>
-  <div class="preklop"><button data-a="domaP" data-id="zaloga" aria-pressed="${domaP === 'zaloga'}">Zaloga (${S.doma.length})</button><button data-a="domaP" data-id="jedi" aria-pressed="${domaP === 'jedi'}">Kaj lahko skuham${vse ? ` (${vse})` : ''}</button></div>` +
-    (domaP === 'zaloga' ? Object.entries(PREDALI).map(([p, ime]) => `<section class="predal"><h2>${ime}</h2><div class="vrsta">${Object.entries(SESTAVINE).filter(([, v]) => v[1] === p).map(([k, v]) => { const on = S.doma.includes(k); return `<button class="c" data-a="zaloga" data-id="${k}" aria-pressed="${on}">${on ? ik('da') : ''}${esc(v[0])}</button>`; }).join('')}</div></section>`).join('') + `<div class="pad" style="margin-top:30px"><button class="g sirok" data-a="pocisti">Počisti zalogo</button></div>`
-      : `<div class="pas"><h2>Naj izbere AI?</h2><p>Iz tvoje zaloge sestavi nov recept.</p><button class="g moder" data-a="izZaloge">${ik('kapa')}Predlagaj iz zaloge</button></div><div class="mreza">${L.slice(0, 20).map(a => jed(a.r, pod(a))).join('')}</div>`);
+  if (domaP === 'jedi') {
+    const L = vsi().map(r => ({ r, m: manjka(r) })).sort((a, b) => a.m.length - b.m.length || !!b.r.oznake?.includes('lahko') - !!a.r.oznake?.includes('lahko') || a.r.cas - b.r.cas);
+    const pod = a => !a.m.length ? '<p class="da">Imaš vse</p>' : `<p class="ne">Manjka: ${esc(a.m.slice(0, 3).map(x => x.ime.toLowerCase()).join(', '))}${a.m.length > 3 ? ' in še ' + (a.m.length - 3) : ''}</p>`;
+    app.innerHTML = `<header class="top"><h1>To lahko skuhaš</h1></header><div class="pad vrsta" style="margin-top:8px"><button class="g mali" data-a="domaP" data-id="zaloga">${ik('nazaj')}Spremeni, kaj imam</button>${AI.imaAI() ? `<button class="g mali moder" data-a="izZaloge">${ik('kapa')}AI naj predlaga</button>` : ''}</div><div class="mreza">${L.slice(0, 15).map(a => jed(a.r, pod(a), true)).join('')}</div>`; return;
+  }
+  app.innerHTML = `<header class="top"><h1>Kaj imaš doma?</h1><p>Dotakni se tega, kar imaš. Ostalo pusti.</p></header>
+  <div class="pad">${Rec ? `<button class="g moder sirok" style="margin:10px 0 18px" data-a="povejDoma">${ik('mic')}Povej, kaj imaš</button>` : ''}
+  ${vseSes ? Object.entries(PREDALI).map(([p, ime]) => `<h2 class="pn">${ime}</h2><div class="pls">${Object.entries(SESTAVINE).filter(([, v]) => v[1] === p).map(([k]) => ploscica(k)).join('')}</div>`).join('') : `<div class="pls">${[...new Set([...POGOSTO, ...S.doma.filter(k => SESTAVINE[k] && !['sol', 'poper', 'olje'].includes(k))])].map(ploscica).join('')}</div>`}
+  <div style="display:grid;gap:10px;margin-top:22px"><button class="g sirok" data-a="vseSes">${vseSes ? 'Pokaži samo najpogostejše' : 'Pokaži še druge sestavine'}</button><button class="g sirok" data-a="pocisti">Začni znova</button></div></div>
+  <div class="zac"><div id="gd">${gumbDoma()}</div></div><div style="height:80px"></div>`;
+}
+// Kar pove na glas, spremenimo v kljukice. »Nimam mleka« kljukico odstrani.
+const VZDEVKI = { sir: 'cedar', meso: 'mleto', mlet: 'mleto', piscan: 'prsi', testenin: 'spageti', makaron: 'spageti', cesn: 'cesen', popr: 'poper', jajc: 'jajca', jajec: 'jajca', smetan: 'smetana', toast: 'kruh', salam: 'sunka', jogurt: 'jogurt', paradiznik: 'paradiznik', cokolad: 'cokolada', mok: 'moka', riz: 'riz', papri: 'paprika', olj: 'olje', kis: 'kis', slanin: 'slanina', gob: 'gobe', jabol: 'jabolka', koruz: 'koruza', orehe: 'orehi', orehi: 'orehi', skut: 'kremnisir' };
+function razberi(t) {
+  let da = true; const o = new Map();
+  for (const w of ren(t).split(/[^a-z]+/).filter(Boolean)) {
+    if (/^(nimam|nimamo|brez|zmanjkalo|ni)$/.test(w)) { da = false; continue; } if (/^(imam|imamo|je|ampak|pa)$/.test(w)) { da = w === 'pa' ? da : true; continue; } if (w.length < 3) continue;
+    const v = Object.keys(VZDEVKI).filter(k => w.startsWith(k)).sort((a, b) => b.length - a.length)[0], st = w.length > 4 ? w.slice(0, -1) : w;
+    const k = v && w.length - v.length < 5 ? VZDEVKI[v] : st.length > 2 && Object.keys(SESTAVINE).find(k => ren(SESTAVINE[k][0].split('(')[0]).split(/[^a-z]+/).some(x => x.length > 3 && x.startsWith(st)));
+    if (k) o.set(k, da);
+  }
+  return o;
 }
 
 function vrstica(r, a) {
-  const v = stanje(r, a), z = zam(r, a), odp = v === 0 || z;
-  return `<li class="${v === 1 ? 'ima' : z ? 'zam' : v === 0 ? 'nima' : ''}"><div class="r"><button class="im" data-a="imam" data-id="${esc(a.id)}" aria-pressed="${v === 1}"><span class="k">${ik(z ? 'menj' : v === 0 ? 'x' : 'da')}</span><span><b>${esc(a.ime)}</b><small>${esc(kol(a, fak(r)))}</small></span></button><button class="nm" data-a="nimam" data-id="${esc(a.id)}" aria-pressed="${v === 0}">Nimam</button></div>
-  ${odp ? `<div class="nado"><h3>${z ? 'Namesto tega uporabiš:' : a.sub.length ? 'Nič hudega. Namesto tega lahko vzameš:' : 'Za to nimam zanesljivega nadomestka.'}${a.nujno && !z ? ' Brez tega ali zamenjave jed ne uspe.' : ''}</h3>
-  ${a.sub.map((s, i) => `<button class="iz" data-a="zamenjaj" data-id="${esc(a.id)}" data-n="${i}" aria-pressed="${v === 's' + i}">${ik(v === 's' + i ? 'da' : 'menj')}<span>${esc(s)}</span></button>`).join('')}
-  <div class="vrsta"><button class="g mali" data-a="kupi" data-id="${esc(a.id)}">${ik('kos')}Dodaj na nakup</button><button class="g mali" data-a="vprNado" data-id="${esc(a.id)}">${ik('vpr')}Vprašaj AI</button></div></div>` : ''}</li>`;
+  const v = stanje(r, a), z = zam(r, a), ok = v === 1, brez = /^izpusti|^(brez|pol|v |za )[^:]*:/i.test(z), kupi = S.nakup.some(n => n.ime === a.ime && !n.ok);
+  return `<li class="${ok ? 'ima' : 'nima'}"><button class="r" data-a="imam" data-id="${esc(a.id)}" aria-pressed="${ok}"><span class="k">${ik(ok ? 'da' : 'x')}</span><span class="im"><b>${esc(a.ime)}</b><small>${esc(kol(a, fak(r)))}</small></span><span class="nm">${ok ? 'Imam' : 'Nimam'}</span></button>
+  ${ok ? '' : `<div class="nado"><p>${z ? `${brez ? '' : 'Vzemi raje: '}<b>${esc(z)}</b>` : a.nujno ? 'Brez tega jed ne uspe. Dodaj na nakup.' : 'Nič hudega, to lahko izpustiš.'}</p><div class="vrsta">${a.sub.length > 1 ? `<button class="g mali" data-a="drugo" data-id="${esc(a.id)}">${ik('menj')}Tudi tega nimam</button>` : ''}<button class="g mali" data-a="kupi" data-id="${esc(a.id)}" ${kupi ? 'disabled' : ''}>${ik(kupi ? 'da' : 'kos')}${kupi ? 'Na nakupu' : 'Kupil bom'}</button></div></div>`}</li>`;
 }
-function stroski(r) { const n = r.ses.filter(a => stanje(r, a) === 0).length; return n ? `<p class="pomo ne"><b>${n === 1 ? 'Manjka 1 stvar.' : n === 2 ? 'Manjkata 2 stvari.' : n < 5 ? `Manjkajo ${n} stvari.` : `Manjka ${n} stvari.`}</b> Izberi nadomestek ali jo daj na nakup.</p>${n > 1 || !r.ses.filter(a => stanje(r, a) === 0).every(a => a.sub.length) ? `<button class="g sirok" style="margin-top:12px" data-a="prilagodi">${ik('kapa')}AI naj prilagodi recept brez tega</button>` : ''}` : '<p class="pomo">Dotakni se, kar imaš. Če česa ni, pritisni Nimam.</p>'; }
+function stroski(r) {
+  const n = r.ses.filter(a => stanje(r, a) !== 1).length;
+  return `<p class="pomo">${n ? 'Zamenjave so že zapisane v korakih.' : 'Dotakni se samo tistega, česar nimaš.'}</p>${n > 1 && AI.imaAI() ? `<button class="g sirok" style="margin-top:12px" data-a="prilagodi">${ik('kapa')}Naj AI naredi recept brez tega</button>` : ''}`;
+}
 const zvezde = r => `<div class="zvez" role="group" aria-label="Ocena">${[1, 2, 3, 4, 5].map(n => `<button data-a="oceni" data-n="${n}" aria-label="${n} od 5" class="${n <= (S.ocene[r.id] || 0) ? 'on' : ''}">${ik('zvezda')}</button>`).join('')}</div>`;
 function slikaR(r) {
   const s = r.slike?.[r.izbrana || 0], lastna = foto[r.id];
@@ -122,7 +141,7 @@ function slikaR(r) {
 function pogledR(r) {
   app.innerHTML = `<article class="recept"><div class="slika" id="sl">${slikaR(r)}</div><div class="telo pad"><h1>${esc(r.ime)}</h1><p class="op">${esc(r.opis)}</p>
   <div class="dej"><span>${ik('ura')}${casT(r.cas)}</span><span>${ik('tez')}${TEZ[r.tez]}</span>${r.cakanje ? `<span>${ik('zvon')}${esc(r.cakanje)}</span>` : ''}</div>
-  ${r.ai ? '<p class="pomo">Recept je sestavil AI. Preden začneš, ga na hitro preleti.</p>' : ''}
+  ${r.ai ? `<div class="niTo"><button class="g moder" data-a="drugega">${ik('menj')}Najdi drugega</button><button class="g" data-a="spremeni">${ik(Rec ? 'mic' : 'vpr')}Spremeni</button></div><p class="pomo">Recept je sestavil AI, zato ga prej na hitro preberi.</p>` : ''}
   <section class="odsek"><div class="gl"><h2>Kaj rabiš</h2><div class="por"><button data-a="por" data-n="-1" aria-label="Manj porcij">${ik('minus')}</button><span id="por"></span><button data-a="por" data-n="1" aria-label="Več porcij">${ik('plus')}</button></div></div><div id="ses"></div></section>
   <section class="odsek"><h2>Pripomočki</h2><ul class="opr">${r.oprema.map(o => `<li>${esc(o)}</li>`).join('')}</ul></section>
   <section class="odsek"><h2>Kako gre</h2><ol class="kor">${r.koraki.map(k => `<li><h3>${esc(k.h)}</h3><p>${esc(k.t)}${k.m ? ` <b>${casT(k.m)}.</b>` : ''}</p></li>`).join('')}</ol></section>
@@ -178,56 +197,87 @@ function tik() {
 setInterval(() => { if (S.ure.length) tik(); }, 500);
 
 /* ---------- AI ---------- */
-let zelja = '', zDoma = false, fotoAI = null, delaAI = false, napaka = '';
-const PREDLOGI = ['Hitra večerja iz testenin', 'Sladica brez pečice', 'Nekaj za nedeljo', 'Juha za mrzel dan', 'Torta, ki vedno uspe', 'Nekaj z mletim mesom', 'Prigrizek za ob tekmi'];
+let fotoAI = null, delaAI = false, napaka = '', zadnja = null;
+const PREDLOGI = ['Hitra večerja', 'Nekaj sladkega', 'Testenine', 'Nekaj s piščancem', 'Juha', 'Nedeljsko kosilo', 'Brez pečice', 'Za otroke'];
 const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+// Posluša, sproti kaže besede, in ko utihne, sam nadaljuje. V polju nič ne ostane.
+let uho = null;
+function poslusaj(naslov, primer, f) {
+  if (!Rec) return vpisi(naslov, primer, f);
+  let t = '', konec = false; try { speechSynthesis.cancel(); } catch { }
+  odpri(`<div class="uho"><h2>${esc(naslov)}</h2><div class="mik">${ik('mic')}</div><p class="sl" aria-live="polite">${esc(primer)}</p><button class="g glavni sirok" data-a="dovolj">Končal sem</button><button class="g sirok" data-a="zapri">Prekliči</button></div>`);
+  const r = uho = new Rec(); r.lang = 'sl-SI'; r.interimResults = true; r.continuous = false;
+  // Android isti stavek včasih vrne večkrat, vsakič malo daljšega
+  r.onresult = e => { let o = ''; for (const x of e.results) { const y = x[0].transcript.trim(); o = !o || ren(y).startsWith(ren(o)) ? y : ren(o).includes(ren(y)) ? o : o + ' ' + y; } t = o; const p = $('.uho .sl'); if (p) { p.textContent = t; p.classList.add('on'); } };
+  r.onerror = e => { if (konec || uho !== r) return; konec = true; if (e.error === 'aborted') return; if (/not-allowed|service|language|network|audio-capture/.test(e.error)) { vpisi(naslov, primer, f, e.error === 'not-allowed' ? 'Mikrofon ni dovoljen, zato napiši.' : 'Govor tukaj ne dela. Napiši ali uporabi mikrofon na tipkovnici.'); } else tiho(); };
+  r.onend = () => { if (konec || uho !== r) return; konec = true; uho = null; if (!t) return tiho(); okno.close(); f(t); };
+  const tiho = () => { const u = $('.uho'); if (!u || !okno.open) return; $('.sl', u).textContent = 'Nisem te slišal.'; $('.mik', u).classList.add('spi'); const g = $('[data-a=dovolj]', u); g.textContent = 'Poskusi še enkrat'; g.dataset.a = 'znovaGlas'; A.znovaGlas = () => poslusaj(naslov, primer, f); };
+  try { r.start(); } catch { vpisi(naslov, primer, f); }
+}
+function vpisi(naslov, primer, f, opomba = '') {
+  odpri(`<form id="vp" style="display:grid;gap:16px"><h2>${esc(naslov)}</h2>${opomba ? `<p class="pomo">${esc(opomba)}</p>` : ''}<label class="skrit" for="vpt">${esc(naslov)}</label><input class="polje" id="vpt" placeholder="${esc(primer)}" autocomplete="off" enterkeyhint="go"><button class="g glavni sirok">Naprej</button><button type="button" class="g sirok" data-a="zapri">Prekliči</button></form>`);
+  $('#vp').addEventListener('submit', e => { e.preventDefault(); const v = $('#vpt').value.trim(); if (v) { okno.close(); f(v); } }); $('#vpt').focus();
+}
+okno.addEventListener('close', () => { const u = uho; uho = null; try { u?.abort(); } catch { } });
+
 function ai() {
-  const z = zelja.trim() && !fotoAI ? zadetki(zelja, RECEPTI).filter(a => a.t >= 5).slice(0, 2) : [];
-  app.innerHTML = `<header class="top"><h1>Kaj bi jedel?</h1><p>Povej po domače. AI izbere eno, najboljšo jed in jo razloži po korakih.</p></header><div class="pad" style="display:grid;gap:16px;margin-top:10px">
-  ${napaka ? `<p class="opoz" role="alert">${esc(napaka)}</p>` : ''}
-  <div class="zelja"><label class="skrit" for="zelja">Želja</label><textarea id="zelja" placeholder="Nekaj s piščancem, da ne bo predolgo trajalo">${esc(zelja)}</textarea><div class="orod"><div class="vrsta">${Rec ? `<button class="krog" data-a="mic" aria-label="Povej naglas">${ik('mic')}</button>` : ''}<button class="krog" data-a="fotoAI" aria-label="Slikaj hladilnik ali sestavine">${ik('foto')}</button></div></div></div>
-  ${fotoAI ? `<div class="foto"><img src="${fotoAI}" alt="Tvoje sestavine"><button data-a="brezFoto" aria-label="Odstrani sliko">${ik('x')}</button></div>` : ''}
-  <button class="stikalo" role="switch" data-a="zDoma" aria-checked="${zDoma}"><i></i>Upoštevaj, kar imam doma</button>
-  <button class="g glavni sirok" data-a="isciAI">${ik('kapa')}Najdi mi recept</button></div>
-  <div id="pred">${predAI(z)}</div>
-  ${AI.imaAI() ? '' : `<div class="pas"><h2>AI še ni vklopljen</h2><p>Brez njega iščem med ${RECEPTI.length} recepti v aplikaciji. Za vse druge jedi vpiši Gemini ključ.</p><a class="g moder" href="#/nastavitve">Vklopi AI</a></div>`}
-  <section class="predal"><h2>Za navdih</h2><div class="vrsta">${PREDLOGI.map(p => `<button class="c" data-a="predlog">${p}</button>`).join('')}</div></section>`;
-  $('#zelja').addEventListener('input', e => { zelja = e.target.value; $('#pred').innerHTML = predAI(zelja.trim() ? zadetki(zelja, RECEPTI).filter(a => a.t >= 5).slice(0, 2) : []); });
+  app.innerHTML = `<header class="top"><h1>Kaj bi jedel?</h1></header><div class="pad" style="display:grid;gap:16px">
+  ${napaka ? `<div class="opoz" role="alert"><p>${esc(napaka)}</p>${zadnja && AI.imaAI() ? '<button class="g mali" style="margin-top:10px;background:var(--bela)" data-a="znova">Poskusi znova</button>' : ''}</div>` : ''}
+  ${Rec ? `<button class="vmik" data-a="povej"><span>${ik('mic')}</span>Pritisni in povej</button>` : ''}
+  <form class="isk" id="zf"><label class="skrit" for="zelja">Želja</label><input id="zelja" placeholder="${Rec ? 'Ali napiši' : 'Napiši, kaj bi jedel'}" autocomplete="off" enterkeyhint="go"><button class="krog pos" aria-label="Najdi recept">${ik('naprej')}</button></form>
+  <div class="dva"><button class="g" data-a="fotoAI">${ik('foto')}Slikaj, kaj imaš</button><button class="g" data-a="izZaloge">${ik('dom')}Kar imam doma</button></div></div>
+  <section class="predal"><h2>Ali samo izberi</h2><div class="pls">${PREDLOGI.map(p => `<button class="pl" data-a="predlog">${p}</button>`).join('')}</div></section>
+  ${AI.imaAI() ? '' : `<div class="pas"><h2>AI še ni vklopljen</h2><p>Zdaj iščem samo med ${RECEPTI.length} recepti v aplikaciji. S ključem najde katerokoli jed.</p><a class="g moder" href="#/nastavitve">Vklopi AI</a></div>`}`;
+  napaka = '';
+  $('#zf').addEventListener('submit', e => { e.preventDefault(); const i = $('#zelja'), v = i.value.trim(); i.value = ''; i.blur(); if (v) isci(v); });
 }
-const predAI = z => z.length ? `<div class="predal"><h2>To že imaš v aplikaciji</h2></div><div class="mreza" style="padding-top:0">${z.map(a => jed(a.r)).join('')}</div>` : '';
-async function isciAI() {
-  zelja = zelja.trim(); napaka = '';
-  if (!zelja && !fotoAI) { $('#zelja')?.focus(); toast('Najprej povej, kaj bi jedel.'); return; }
+// Ena pot za govor, pisanje, predloge in »najdi drugega«
+async function isci(zelja, { doma = false, slika = null, bilo = [], namesto = null } = {}) {
+  isk = '';
   if (!AI.imaAI()) {
-    const z = zadetki(zelja, RECEPTI); if (fotoAI || !z.length) { napaka = fotoAI ? 'Za prepoznavo slike mora biti AI vklopljen.' : 'Med recepti v aplikaciji tega ni. Vklopi AI in ti ga poišče.'; ai(); return; }
-    odpri(`<h2>Najboljši zadetek</h2><div class="mreza" style="padding:0">${z.slice(0, 3).map(a => jed(a.r)).join('')}</div>`); return;
+    const lahek = r => r.oznake.includes('lahko'), LOK = { 'Hitra večerja': r => r.cas <= 30 && r.vrsta === 'glavno' && r.oznake.includes('lahko'), 'Nekaj sladkega': r => r.vrsta === 'sladko', 'Nedeljsko kosilo': r => ['piscanec', 'zrezek', 'smetanov', 'golaz'].includes(r.id), 'Brez pečice': r => !/pečic/i.test(JSON.stringify(r.koraki)), 'Za otroke': r => r.oznake.includes('otroci'), 'Testenine': r => r.oznake.includes('testenine') || r.id === 'pesto', 'Juha': r => /juha|enolon/i.test(r.ime) };
+    const z = slika ? [] : LOK[zelja] ? RECEPTI.filter(LOK[zelja]).sort(() => Math.random() - .5).sort((a, b) => lahek(b) - lahek(a)) : doma ? vsi().sort((a, b) => manjka(a).length - manjka(b).length) : zadetki(zelja, RECEPTI).sort((a, b) => (b.t >= 5) - (a.t >= 5) || lahek(b.r) - lahek(a.r)).map(a => a.r);
+    if (!z.length) return odpri(`<h2>Tega še nimam</h2><p>${slika ? 'Sliko lahko prepozna samo AI.' : `Za »${esc(zelja)}« ni recepta v aplikaciji.`} Ko je AI vklopljen, ga poišče sam.</p><a class="g moder sirok" href="#/nastavitve">Vklopi AI</a><button class="g sirok" data-a="zapri">Zapri</button>`);
+    return odpri(`<h2>Poskusi to</h2><div class="mreza" style="padding:0">${z.slice(0, 3).map(r => jed(r)).join('')}</div><button class="g sirok" data-a="zapri">Zapri</button>`);
   }
-  await delo(() => AI.novRecept(zelja, { doma: zDoma ? S.doma.map(k => SESTAVINE[k]?.[0]).filter(Boolean) : [], parts: fotoAI ? [{ inlineData: { mimeType: 'image/jpeg', data: fotoAI.split(',')[1] } }] : [] }), 'Izbiram najboljši recept');
+  zadnja = [zelja, { doma, slika, bilo, namesto }];
+  await delo(async () => { const r = await AI.novRecept(zelja, { bilo, doma: doma ? S.doma.map(k => SESTAVINE[k]?.[0]).filter(Boolean) : [], parts: slika ? [{ inlineData: { mimeType: 'image/jpeg', data: slika.split(',')[1] } }] : [] }); r.zelja = zelja; r.doma = doma; r.bilo = [...bilo, r.ime].slice(-12); return r; }, zelja && !doma ? `»${esc(zelja)}«` : 'Gledam, kaj imaš', namesto);
 }
-async function delo(f, naslov) {
-  if (delaAI) return; delaAI = true; okno.open && okno.close(); const od = location.hash; if (!document.body.classList.contains('kuha')) scrollTo(0, 0);
+async function delo(f, naslov, namesto = null) {
+  if (delaAI) return; delaAI = true; okno.open && okno.close(); scrollTo(0, 0); const od = location.hash;
   const V = [...RECEPTI].sort(() => Math.random() - .5); let i = 0;
-  app.innerHTML = `<div class="nal" role="status"><div class="vrti"><div class="kroznik"><img src="img/${V[0].id}-s.webp" alt=""></div></div><h2>${naslov}</h2><p>Običajno traja 10 do 30 sekund.</p></div>`;
+  app.innerHTML = `<div class="nal" role="status"><div class="vrti"><div class="kroznik"><img src="img/${V[0].id}-s.webp" alt=""></div></div><h2>${naslov}</h2><p>Iščem najboljši recept. Trenutek.</p></div>`;
   const t = setInterval(() => { const m = $('.vrti img'); if (m) m.src = `img/${V[++i % V.length].id}-s.webp`; }, 1400);
-  try { const r = await f(); S.moji = [r, ...S.moji].slice(0, 60); if (!save()) toast('Na telefonu zmanjkuje prostora, recept se ne bo shranil.'); fotoAI = null; zelja = ''; delaAI = false; if (location.hash === od) location.hash = '#/r/' + r.id; else toast('Recept je pripravljen: ' + r.ime); fotke(r); }
-  catch (e) { delaAI = false; napaka = e.message || 'Ni uspelo. Poskusi še enkrat.'; if (location.hash === od) { if (od.startsWith('#/ai')) ai(); else { pot(); toast(napaka); napaka = ''; } } }
+  try {
+    const r = await f(), st = namesto && recept(namesto);
+    // Zavrnjen predlog ne ostane med recepti, razen če ga je že označil
+    if (st?.ai && !S.fav.includes(st.id) && !S.ocene[st.id] && !S.opombe[st.id] && !foto[st.id] && !S.skuhano.some(x => x.id === st.id)) S.moji = S.moji.filter(x => x.id !== st.id);
+    S.moji = [r, ...S.moji].slice(0, 60); if (!save()) toast('Na telefonu zmanjkuje prostora, recept se ne bo shranil.');
+    fotoAI = zadnja = null; delaAI = false;
+    if (location.hash !== od) toast('Recept je pripravljen: ' + r.ime); else if (namesto) location.replace('#/r/' + r.id); else location.hash = '#/r/' + r.id;
+    fotke(r);
+  } catch (e) { delaAI = false; napaka = e.message || 'Ni uspelo.'; if (location.hash === od) { if (od.startsWith('#/ai')) ai(); else { const n = napaka; napaka = ''; pot(); toast(n); } } }
   clearInterval(t);
 }
-function pomoc(r, q = '') {
-  const k = document.body.classList.contains('kuha') && r.koraki[kor - 1];
-  odpri(`<h2>Vprašaj kuharja</h2>${r.resitve.map(x => `<p>${esc(x)}</p>`).join('')}${AI.imaAI() ? `<label>Kaj te muči?<textarea id="vpr" placeholder="Krema je preredka, kaj naj naredim?">${esc(q)}</textarea></label><button class="g moder sirok" data-a="poslji">Vprašaj</button><div id="odg"></div>` : '<p class="pomo">Za svoja vprašanja v nastavitvah vklopi AI.</p>'}<button class="g sirok" data-a="zapri">Zapri</button>`);
-  if (q && AI.imaAI()) poslji(r, k);
+const HITRA = ['Preredko je', 'Pregosto je', 'Preslano je', 'Zažgalo se je', 'Kako vem, da je gotovo?'];
+let pogovor = [];
+function pomoc(r) {
+  pogovor = [];
+  odpri(`<h2>Kaj je narobe?</h2>${AI.imaAI() ? `<div class="vrsta">${HITRA.map(h => `<button class="c" data-a="hitro">${h}</button>`).join('')}</div><div id="odg" aria-live="polite"></div>${Rec ? `<button class="g glavni sirok" data-a="vprGlas">${ik('mic')}Povej, kaj je</button>` : ''}<form class="isk" id="vf"><label class="skrit" for="vpr">Vprašanje</label><input id="vpr" placeholder="Ali napiši" autocomplete="off" enterkeyhint="send"><button class="krog pos" aria-label="Vprašaj">${ik('naprej')}</button></form>` : ''}${r.resitve.map(x => `<p>${esc(x)}</p>`).join('')}<button class="g sirok" data-a="zapri">Zapri</button>`);
+  $('#vf')?.addEventListener('submit', e => { e.preventDefault(); const v = $('#vpr').value.trim(); $('#vpr').value = ''; if (v) poslji(r, v); });
 }
-async function poslji(r) {
-  const q = $('#vpr').value.trim(), o = $('#odg'); if (!q) return; const k = document.body.classList.contains('kuha') && r.koraki[kor - 1];
-  o.className = 'odg'; o.textContent = 'Razmišljam …'; try { o.textContent = (await AI.pomoc(r, k ? k.h + ': ' + k.t : '', q)).replace(/\*+/g, ''); } catch (e) { o.textContent = e.message; } o.scrollIntoView({ block: 'nearest' });
+async function poslji(r, q) {
+  const o = $('#odg'), k = document.body.classList.contains('kuha') && r.koraki[kor - 1], p = { q, a: '' }; if (!o) return;
+  const prej = pogovor.slice(-3).map(x => `${x.q}\n${x.a}`).join('\n'); pogovor.push(p);
+  const d = document.createElement('div'); d.className = 'odg'; d.innerHTML = `<b>${esc(q)}</b><p>Razmišljam …</p>`; o.append(d); d.scrollIntoView({ block: 'nearest' });
+  try { p.a = (await AI.pomoc(r, k ? k.h + ': ' + k.t : '', q, prej)).replace(/\*+/g, ''); } catch (e) { p.a = e.message; } $('p', d).textContent = p.a; d.scrollIntoView({ block: 'nearest' });
 }
 
 /* ---------- nakup, nastavitve ---------- */
 function nakup() {
   const L = S.nakup;
   app.innerHTML = `<header class="top"><h1>Nakup</h1><p>${L.length ? 'Ko daš v voziček, se dotakni.' : 'Seznam je prazen.'}</p></header><form class="pad" id="dod" style="display:flex;gap:10px;margin-top:8px"><label class="skrit" for="nov">Dodaj na seznam</label><input class="polje" id="nov" placeholder="Dodaj še kaj" enterkeyhint="done" autocomplete="off"><button class="g moder" aria-label="Dodaj">${ik('plus')}</button></form>
-  ${L.length ? `<div class="pad"><ul class="ses" style="margin-top:22px">${L.map((n, i) => `<li class="${n.ok ? 'ima' : ''}"><div class="r"><button class="im" data-a="kupljeno" data-n="${i}" aria-pressed="${!!n.ok}"><span class="k">${ik('da')}</span><span><b>${esc(n.ime)}</b>${n.za ? `<small>${esc(n.za)}</small>` : ''}</span></button><button class="nm" style="color:var(--siva)" data-a="odstrani" data-n="${i}" aria-label="Odstrani ${esc(n.ime)}">${ik('x')}</button></div></li>`).join('')}</ul><div style="display:grid;gap:10px;margin-top:22px"><button class="g moder sirok" data-a="vZalogo" ${L.some(n => n.ok) ? '' : 'disabled'}>Kupljeno daj v zalogo</button><button class="g sirok" data-a="deliNakup">${ik('deli')}Pošlji seznam</button></div></div>` : '<div class="prazno"><p>Pri receptu pritisni Nimam in nato Dodaj na nakup.</p><a class="g moder" href="#/">Poglej recepte</a></div>'}`;
+  ${L.length ? `<div class="pad"><ul class="ses" style="margin-top:22px">${L.map((n, i) => `<li class="${n.ok ? 'ima' : ''}"><div class="r"><button class="im" data-a="kupljeno" data-n="${i}" aria-pressed="${!!n.ok}"><span class="k">${ik('da')}</span><span><b>${esc(n.ime)}</b>${n.za ? `<small>${esc(n.za)}</small>` : ''}</span></button><button class="nm" style="color:var(--siva)" data-a="odstrani" data-n="${i}" aria-label="Odstrani ${esc(n.ime)}">${ik('x')}</button></div></li>`).join('')}</ul><div style="display:grid;gap:10px;margin-top:22px"><button class="g moder sirok" data-a="vZalogo" ${L.some(n => n.ok) ? '' : 'disabled'}>Kupljeno daj v zalogo</button><button class="g sirok" data-a="deliNakup">${ik('deli')}Pošlji seznam</button></div></div>` : '<div class="prazno"><p>Pri receptu se dotakni tistega, česar nimaš, in pritisni Kupil bom.</p><a class="g moder" href="#/">Poglej recepte</a></div>'}`;
   $('#dod').addEventListener('submit', e => { e.preventDefault(); const v = $('#nov').value.trim(); if (v) { S.nakup.push({ ime: v }); save(); nakup(); meni(); $('#nov').focus(); } });
 }
 let vabilo = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); vabilo = e; if (pogled === 'domov') domov(); }); addEventListener('appinstalled', () => { vabilo = null; S.nam = 1; save(); pot(); });
@@ -250,11 +300,11 @@ function meni() {
   const n = S.nakup.filter(x => !x.ok).length;
   $('#nav').innerHTML = '<div>' + [['', 'knjiga', 'Recepti'], ['doma', 'dom', 'Doma'], ['ai', 'kapa', 'AI kuhar'], ['nakup', 'kos', 'Nakup']].map(([h, i, t]) => `<a href="#/${h}" ${(h || 'domov') === pogled || (!h && pogled === 'r') ? 'aria-current="page"' : ''}>${ik(i)}${t}${h === 'nakup' && n ? `<b>${n}</b>` : ''}</a>`).join('') + '</div>';
 }
-let bilo = '';
+let bilo = '', bilaDoma = false;
 function pot() {
   visine[bilo] = scrollY; const h = location.hash || '#/'; bilo = h; const [, p, id] = h.split('/');
   document.body.classList.remove('kuha'); document.body.classList.toggle('rec', h.startsWith('#/r/')); okno.open && okno.close(); try { speechSynthesis.cancel(); } catch { }
-  const r = recept(id); tren = r?.id || null; pogled = p || 'domov';
+  const r = recept(id); tren = r?.id || null; pogled = p || 'domov'; if (pogled !== 'domov') isk = ''; if (pogled !== 'doma') domaP = pogled === 'r' && bilaDoma ? domaP : 'zaloga'; bilaDoma = pogled === 'doma' || (pogled === 'r' && bilaDoma);
   if (p === 'r' && r) pogledR(r);
   else if (p === 'k' && r) { document.body.classList.add('kuha'); kor = S.kje?.id === r.id && Date.now() - S.kje.at < 432e5 ? Math.min(S.kje.kor, r.koraki.length) : 0; pult = new Set(); kuhanje(r); buden(true); }
   else if (p === 'doma') doma(); else if (p === 'ai') ai(); else if (p === 'nakup') nakup(); else if (p === 'nastavitve') nastavitve(); else { pogled = 'domov'; domov(); }
@@ -268,24 +318,34 @@ const nast = (r, id, v) => { const o = S.imam[r.id] ||= {}; if (v === undefined)
 const dodajN = (ime, za, k) => { if (!S.nakup.some(n => n.ime === ime && !n.ok)) S.nakup.push({ ime, za, k }); save(); meni(); };
 
 const A = {
-  odpri: e => { okno.open && okno.close(); location.hash = '#/r/' + e.dataset.id; },
+  odpri: e => {
+    const r = recept(e.dataset.id); okno.open && okno.close();
+    if (e.dataset.doma !== undefined) { const m = manjka(r).map(a => baza(a.id)); S.imam[r.id] = Object.fromEntries(r.ses.filter(a => m.includes(baza(a.id))).map(a => [a.id, 's0'])); save(); }
+    location.hash = '#/r/' + r.id;
+  },
+  povej: () => poslusaj('Povej, kaj bi jedel', 'Na primer: nekaj s piščancem', t => isci(t)),
+  povejDoma: () => poslusaj('Povej, kaj imaš', 'Na primer: jajca, moko in mleko', t => { const o = razberi(t); if (!o.size) return toast('Tega nisem prepoznal. Poskusi še enkrat.'); for (const [k, da] of o) S.doma = da ? [...new Set([...S.doma, k])] : S.doma.filter(x => x !== k); save(); doma(); const d = x => [...o].filter(([, da]) => da === x).map(([k]) => SESTAVINE[k][0].toLowerCase()).join(', '); toast([d(true) && 'Imaš: ' + d(true) + '.', d(false) && 'Nimaš: ' + d(false) + '.'].filter(Boolean).join(' ')); }),
+  dovolj: () => { try { uho?.stop(); } catch { } }, vseSes: () => { vseSes = !vseSes; doma(); scrollTo(0, 0); },
+  znova: () => zadnja && isci(...zadnja),
+  drugega: () => { const r = recept(tren); isci(r.zelja || 'Nekaj podobnega kot ' + r.ime, { doma: r.doma, bilo: r.bilo || [r.ime], namesto: r.id }); },
+  spremeni: () => { const r = recept(tren); poslusaj('Kaj naj spremenim?', 'Na primer: brez smetane', t => { if (!AI.imaAI()) return toast('Za to v nastavitvah vklopi AI.'); delo(async () => { const n = await AI.prilagodi(r, [], 'Kuhar želi to spremembo: ' + t); n.zelja = (r.zelja || r.ime) + ', ' + t; n.bilo = [...(r.bilo || []), n.ime]; return n; }, `»${esc(t)}«`, r.id); }); },
+  hitro: e => poslji(recept(tren), e.textContent),
+  vprGlas: () => { const r = recept(tren); poslusaj('Povej, kaj je narobe', 'Na primer: krema je preredka', t => { pomoc(r); poslji(r, t); }); },
   fil: e => { fil = e.dataset.id; isk = ''; $('#isk').value = ''; app.querySelectorAll('[data-a=fil]').forEach(b => b.setAttribute('aria-pressed', b === e)); $('#sez').innerHTML = seznam(); },
-  vprasaj: () => { zelja = isk; location.hash = '#/ai'; if (AI.imaAI()) setTimeout(isciAI, 60); },
+  vprasaj: () => isci(isk.trim()),
   nazaj: () => globina ? history.back() : location.hash = '#/',
   domaP: e => { domaP = e.dataset.id; doma(); scrollTo(0, 0); },
-  zaloga: e => { const k = e.dataset.id, on = !S.doma.includes(k); S.doma = on ? [...S.doma, k] : S.doma.filter(x => x !== k); save(); e.setAttribute('aria-pressed', on); e.innerHTML = (on ? ik('da') : '') + esc(SESTAVINE[k][0]); $('[data-id=zaloga]').textContent = `Zaloga (${S.doma.length})`; const n = vsi().filter(r => !manjka(r).length).length; $('[data-id=jedi]').textContent = 'Kaj lahko skuham' + (n ? ` (${n})` : ''); },
-  pocisti: () => { S.doma = []; save(); doma(); toast('Zaloga je prazna.'); },
-  izZaloge: () => { zDoma = true; zelja = 'Najboljša jed iz tega, kar imam doma'; location.hash = '#/ai'; if (AI.imaAI()) setTimeout(isciAI, 60); },
-  imam: e => { const r = recept(tren), id = e.dataset.id, a = r.ses.find(x => x.id === id); nast(r, id, stanje(r, a) === 1 ? null : 1); },
-  nimam: e => { const r = recept(tren), id = e.dataset.id, a = r.ses.find(x => x.id === id), b = stanje(r, a); nast(r, id, b === 0 || typeof b === 'string' ? null : 0); },
-  zamenjaj: e => { const r = recept(tren), a = r.ses.find(x => x.id === e.dataset.id), v = 's' + e.dataset.n; nast(r, a.id, stanje(r, a) === v ? 0 : v); if (stanje(r, a) === v) toast('Velja. Nadomestek bo zapisan tudi v korakih.'); },
-  kupi: e => { const r = recept(tren), a = r.ses.find(x => x.id === e.dataset.id); dodajN(a.ime, `${kol(a, fak(r))} za ${r.ime}`, baza(a.id)); toast('Dodano na nakup.'); },
-  vprNado: e => { const r = recept(tren), a = r.ses.find(x => x.id === e.dataset.id); pomoc(r, `Nimam: ${a.ime} (${kol(a, fak(r))}). Kaj lahko uporabim namesto tega in koliko?`); },
-  prilagodi: () => { const r = recept(tren); if (!AI.imaAI()) return toast('Za to v nastavitvah vklopi AI.'); delo(() => AI.prilagodi(r, r.ses.filter(a => stanje(r, a) === 0).map(a => a.ime)), 'Prilagajam recept'); },
+  zaloga: e => { const k = e.dataset.id, on = !S.doma.includes(k); S.doma = on ? [...S.doma, k] : S.doma.filter(x => x !== k); save(); e.setAttribute('aria-pressed', on); $('#gd').innerHTML = gumbDoma(); },
+  pocisti: () => { S.doma = ['sol', 'poper', 'olje']; save(); doma(); scrollTo(0, 0); },
+  izZaloge: () => isci('Najboljša preprosta jed iz tega, kar imam doma', { doma: true }),
+  imam: e => { const r = recept(tren), id = e.dataset.id, a = r.ses.find(x => x.id === id); nast(r, id, stanje(r, a) === 1 ? (a.sub.length ? 's0' : 0) : undefined); },
+  drugo: e => { const r = recept(tren), a = r.ses.find(x => x.id === e.dataset.id), n = +String(stanje(r, a)).slice(1) + 1; if (n >= a.sub.length) toast('To so vse zamenjave, začenjam od začetka.'); nast(r, a.id, 's' + n % a.sub.length); },
+  kupi: e => { const r = recept(tren), a = r.ses.find(x => x.id === e.dataset.id); dodajN(a.ime, `${kol(a, fak(r))} za ${r.ime}`, baza(a.id)); osvezi(r); toast('Dodano na nakup.'); },
+  prilagodi: () => { const r = recept(tren); if (!AI.imaAI()) return toast('Za to v nastavitvah vklopi AI.'); delo(() => AI.prilagodi(r, r.ses.filter(a => stanje(r, a) !== 1).map(a => a.ime)), 'Prilagajam recept'); },
   por: e => { const r = recept(tren); S.por[r.id] = Math.min(40, Math.max(1, por(r) + +e.dataset.n)); save(); osvezi(r); },
   srce: e => { const on = !S.fav.includes(tren); S.fav = on ? [...S.fav, tren] : S.fav.filter(x => x !== tren); save(); e.setAttribute('aria-pressed', on); },
   drugaSlika: () => { const r = recept(tren); r.izbrana = ((r.izbrana || 0) + 1) % r.slike.length; save(); $('#sl').innerHTML = slikaR(r); },
-  ideja: e => { zelja = e.dataset.id; location.hash = '#/ai'; if (AI.imaAI()) setTimeout(isciAI, 60); },
+  ideja: e => isci(e.dataset.id),
   oceni: e => { S.ocene[tren] = +e.dataset.n; save(); app.querySelectorAll('[data-a=oceni]').forEach(b => b.classList.toggle('on', +b.dataset.n <= S.ocene[tren])); },
   slikaj: async () => { const id = tren, d = await izberi(); if (!d) return; foto[id] = d; try { await slike.shrani(id, d); } catch { toast('Slike ni bilo mogoče shraniti.'); } const r = recept(id); if (document.body.classList.contains('kuha')) kuhanje(r); else if (tren === id) { const y = scrollY; pogledR(r); scrollTo(0, y); } toast('Slika je zdaj pri receptu.'); },
   brisiSliko: async () => { delete foto[tren]; await slike.brisi(tren); const y = scrollY; pogledR(recept(tren)); scrollTo(0, y); },
@@ -298,10 +358,8 @@ const A = {
   beri: () => { const k = recept(tren).koraki[kor - 1]; govori(`${k.h}. ${k.t} ${k.n}`); },
   ura: () => { zvok(); const r = recept(tren), k = r.koraki[kor - 1], id = r.id + ':' + kor, u = S.ure.find(x => x.id === id); if (u && u.konec > Date.now()) { u.konec += 6e4; u.dol += 60; } else { S.ure = S.ure.filter(x => x.id !== id); S.ure.push({ id, ime: k.h, dol: k.m * 60, konec: Date.now() + k.m * 6e4 }); } save(); tik(); },
   ustavi: e => { S.ure = S.ure.filter(u => u.id !== e.dataset.id); save(); tik(); },
-  pomoc: () => pomoc(recept(tren)), poslji: () => poslji(recept(tren)), zapri: () => okno.close(),
-  predlog: e => { zelja = e.textContent; if (AI.imaAI()) isciAI(); else { ai(); scrollTo(0, 0); } }, isciAI, zDoma: e => { zDoma = !zDoma; e.setAttribute('aria-checked', zDoma); },
-  fotoAI: async () => { const d = await izberi(); if (d) { fotoAI = d; ai(); } }, brezFoto: () => { fotoAI = null; ai(); },
-  mic: e => { const r = new Rec(); r.lang = 'sl-SI'; r.interimResults = true; e.classList.add('on'); r.onresult = x => { zelja = [...x.results].map(y => y[0].transcript).join(' '); $('#zelja').value = zelja; }; r.onerror = x => toast(x.error === 'not-allowed' ? 'Mikrofon ni dovoljen. Vklopi ga v nastavitvah telefona.' : 'Nisem slišal. Poskusi še enkrat.'); r.onend = () => e.classList.remove('on'); r.start(); },
+  pomoc: () => pomoc(recept(tren)), zapri: () => okno.close(),
+  predlog: e => isci(e.textContent), fotoAI: async () => { const d = await izberi(); if (d) isci('', { slika: d }); },
   kupljeno: e => { const n = S.nakup[+e.dataset.n]; n.ok = !n.ok; save(); const y = scrollY; nakup(); scrollTo(0, y); meni(); }, odstrani: e => { S.nakup.splice(+e.dataset.n, 1); save(); nakup(); meni(); },
   vZalogo: () => { for (const n of S.nakup.filter(x => x.ok)) { const k = n.k && SESTAVINE[n.k] ? n.k : Object.keys(SESTAVINE).find(k => ren(SESTAVINE[k][0]) === ren(n.ime)); if (k) { if (!S.doma.includes(k)) S.doma.push(k); for (const o of Object.values(S.imam)) for (const i in o) if (baza(i) === k) delete o[i]; } } S.nakup = S.nakup.filter(x => !x.ok); save(); nakup(); meni(); toast('Zaloga je posodobljena.'); },
   deliNakup: () => deli({ title: 'Nakup', text: S.nakup.filter(n => !n.ok).map(n => `- ${n.ime}${n.za ? ' (' + n.za + ')' : ''}`).join('\n') }),
