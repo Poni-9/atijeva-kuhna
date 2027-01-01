@@ -251,3 +251,7 @@ label{font-weight:600;display:grid;gap:8px}
 .nal h2{overflow-wrap:anywhere}
 #toast{left:12px;right:12px;width:fit-content;margin:auto;transform:translateY(-180%)}#toast.on{transform:none}
 .uvod{clip-path:inset(0 0 2px 0)}
+.tipka #nav,.tipka .zac,.tipka #casi,.tipka .vmik{display:none}
+.tipka #app{padding-bottom:40px}.tipka .top{padding-top:calc(12px + var(--st))}.tipka .top h1{font-size:26px}
+.tipka dialog{max-height:100dvh}.isk,.polje,textarea{scroll-margin:16px}
+.tipka .cipi,.tipka #app>.pad>[data-a=povej]{display:none}

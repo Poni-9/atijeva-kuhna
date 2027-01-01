@@ -20,6 +20,22 @@ const TEZ = ['', 'Lahko', 'Srednje', 'Za izziv'];
 if (!S.doma) S.doma = [...OSNOVA];
 let foto = {}; // lastne fotografije
 
+/* ---------- tipkovnica ---------- */
+// Ko je odprta, se meni in spodnji gumbi umaknejo, polje pa pride v vidni del zaslona.
+const polje = () => { const e = document.activeElement; return e?.matches?.('textarea,input:not([type=file])') ? e : null; };
+const visina = () => visualViewport?.height || innerHeight; let polna = visina(), sirina = innerWidth, tk;
+const pokazi = () => { const e = polje(); e?.scrollIntoView({ block: e.id === 'isk' ? 'start' : 'center' }); };
+function tipkovnica() {
+  if (innerWidth !== sirina) { sirina = innerWidth; polna = visina(); } polna = Math.max(polna, visina());
+  const on = !!polje() && visina() < polna * .78, bil = document.body.classList.contains('tipka');
+  if (on !== bil) document.body.classList.toggle('tipka', on); if (on) requestAnimationFrame(pokazi);
+}
+(window.visualViewport || window).addEventListener('resize', tipkovnica);
+document.addEventListener('focusin', () => { clearTimeout(tk); tipkovnica(); });
+// Zamik, da se gumb pod prstom ne premakne, preden se dotik konča
+document.addEventListener('focusout', () => { clearTimeout(tk); tk = setTimeout(tipkovnica, 250); });
+document.addEventListener('pointerdown', e => { if (e.target.closest('.pos')) e.preventDefault(); });
+
 /* ---------- količine ---------- */
 const ENOTE = {};
 for (const v of ['žlica žlici žlice žlic žlice', 'žlička žlički žličke žličk žličke', 'strok stroka stroki strokov stroka', 'list lista listi listov lista', 'kos kosa kosi kosov kosa', 'rezina rezini rezine rezin rezine', 'vejica vejici vejice vejic vejice', 'vrečka vrečki vrečke vrečk vrečke', 'glava glavi glave glav glave', 'glavica glavici glavice glavic glavice', 'steblo stebli stebla stebel stebla', 'ščepec ščepca ščepci ščepcev ščepca', 'pest pesti pesti pesti pesti', 'listič lističa lističi lističev lističa', 'zavitek zavitka zavitki zavitkov zavitka']) { const o = v.split(' '); o.forEach(x => ENOTE[x] = o); ENOTE[o[0]] = o; }
